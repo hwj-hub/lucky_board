@@ -1,0 +1,1481 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#c2410c">
+<title>뽑기판 만들기 · 추억의 뽑기판 프로그램 — 온라인 종이뽑기 게임과 A4 뽑기판 도안 인쇄 (무료)</title>
+<meta name="description" content="등수와 상품, 개수만 적으면 추억의 종이 뽑기판이 바로 만들어져요. 휴대폰·큰 화면에서 종이를 쭉 뜯어 여는 온라인 뽑기판 게임, 남은 상품 확인, 뽑힐 확률 계산, 같은 판 링크, A4 뽑기판 도안·쪽지·정답표 PDF 인쇄까지. 교실·송년회·가게 행사용. 설치·가입 없이 무료.">
+<meta property="og:title" content="뽑기판 만들기 — 추억의 종이 뽑기판을 1분 만에">
+<meta property="og:description" content="상품과 개수만 적으면 쭉 뜯는 온라인 뽑기판 완성. A4 도안 인쇄까지.">
+<meta property="og:type" content="website">
+<!-- 링크 미리보기 그림: 스크래퍼는 절대 주소만 읽으므로 배포 주소로 적는다. 그림은 make_thumbnail.py 가 만든 og-image.png(1200×630) -->
+<meta property="og:image" content="https://hwj-hub.github.io/lucky_board/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="뽑기판 만들기 — 번호가 적힌 종이 뽑기판과 뜯긴 1등 쪽지">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='88'%3E%F0%9F%8E%9F%EF%B8%8F%3C/text%3E%3C/svg%3E">
+<style>
+*,*::before,*::after{box-sizing:border-box}
+:root{
+  color-scheme:light dark;
+  --bg:#faf6ef; --card:#fff; --card2:#fffbf5; --fg:#1f1d2b; --muted:#5d5a6e; --line:#efe3d3;
+  --accent:#c2410c; --accent2:#b45309; --afg:#fff;
+  --tp0:#16a34a; --tp1:#0d9488; --tp2:#ca8a04; --tp3:#ea580c; --tp4:#e11d48; --tp5:#9d174d;
+  --lv0:#16a34a; --lv1:#ca8a04; --lv2:#ea580c; --lv3:#dc2626;
+  --ok:#0f766e; --okbg:#e6f3f1; --warn:#b45309; --warnbg:#fef4e6; --danger:#c81e1e; --dangerbg:#fdecec;
+  --info:#475569; --infobg:#eef1f6;
+  --shadow:0 1px 2px rgba(36,24,16,.05),0 8px 24px -14px rgba(36,24,16,.32);
+  --r:16px;
+}
+@media (prefers-color-scheme:dark){
+ :root{
+  --bg:#14110e; --card:#1f1a16; --card2:#1a1612; --fg:#f1ede6; --muted:#b9b1a5; --line:#3a3128;
+  --accent:#fb923c; --accent2:#fbbf24; --afg:#431407;
+  --tp0:#4ade80; --tp1:#2dd4bf; --tp2:#facc15; --tp3:#fb923c; --tp4:#fb7185; --tp5:#f472b6;
+  --lv0:#4ade80; --lv1:#facc15; --lv2:#fb923c; --lv3:#f87171;
+  --ok:#34d399; --okbg:#0f2a22; --warn:#fbbf24; --warnbg:#2a2110; --danger:#f87171; --dangerbg:#2c1414;
+  --info:#c3ccd8; --infobg:#1f242e;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 10px 30px -16px rgba(0,0,0,.8);
+ }
+}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--fg);line-height:1.55;word-break:keep-all;overflow-wrap:anywhere;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Malgun Gothic","Apple SD Gothic Neo",Roboto,sans-serif;
+  -webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+.wrap{max-width:1180px;margin:0 auto;padding:0 14px calc(70px + env(safe-area-inset-bottom))}
+.hide{display:none !important}
+.nw{white-space:nowrap}
+
+/* ══ 광고 슬롯 ══ 자리만 비워 두고 화면 폭에 맞는 크기를 AD 가 채운다.
+   크기를 미리 잡아 두어 광고가 늦게 떠도 화면이 밀리지 않는다(애드핏: 광고 공간은 고정되어야 함) */
+.ad-slot{display:flex;align-items:center;justify-content:center;margin:10px auto;max-width:100%}
+.ad-top{width:320px;height:50px;max-width:100%}
+.ad-ph{width:100%;height:100%;display:flex;align-items:center;justify-content:center;border:1px dashed var(--line);
+  border-radius:8px;background:var(--card2);color:var(--muted);font-size:11px;letter-spacing:.08em;font-weight:600}
+/* ── 인앱 브라우저 안내 띠 ── 앱 안 WebView 는 파일을 내려받지 못한다 */
+.iabar{display:none;align-items:center;gap:10px;margin:10px 0 0;padding:11px 12px;border-radius:12px;
+  background:var(--warnbg);border:1px solid color-mix(in srgb,var(--warn) 34%,transparent);line-height:1.5}
+body.inapp .iabar{display:flex}
+.iabar .ia-t{flex:1 1 auto;min-width:0;font-size:12.5px;font-weight:700;color:var(--fg)}
+.iabar .ia-t small{display:block;font-size:11.5px;font-weight:600;color:var(--muted);margin-top:2px}
+.iabar .ia-go{flex:0 0 auto;font:inherit;font-size:12.5px;font-weight:800;color:#fff;border:0;border-radius:999px;
+  padding:9px 14px;min-height:38px;cursor:pointer;background:linear-gradient(135deg,var(--accent),var(--accent2))}
+@media (prefers-color-scheme:dark){.iabar .ia-go{color:var(--afg)}}
+/* 닫기는 휴대폰에서 누르기 쉽게 36px(터치 대상 최소) */
+.iabar .ia-x{flex:0 0 auto;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:transparent;
+  color:var(--muted);font:inherit;font-size:12px;line-height:1;cursor:pointer}
+/* ── 앱 안에서 열었을 때 막는 창 ── 토스트(z-index 99)보다는 아래에 둔다 */
+.iamodal{position:fixed;inset:0;z-index:90;display:none;align-items:center;justify-content:center;padding:18px;
+  background:rgba(8,14,20,.72);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
+body.ia-lock{overflow:hidden}
+body.ia-lock .iamodal{display:flex}
+body.ia-lock .wrap{pointer-events:none}
+.iasheet{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);
+  width:100%;max-width:420px;max-height:92vh;overflow:auto;padding:22px 18px 16px;text-align:center}
+.iasheet .iaic{font-size:34px;line-height:1;margin-bottom:10px}
+.iasheet h2{font-size:17.5px;font-weight:800;letter-spacing:-.02em;margin:0 0 10px;line-height:1.45}
+.iap{font-size:13.5px;font-weight:600;color:var(--muted);line-height:1.7;margin:0 0 14px}
+.iap b{color:var(--fg);font-weight:800}
+.iasteps{text-align:left;margin:0 0 16px;padding:12px 14px 12px 32px;border-radius:12px;background:var(--card2);
+  font-size:13px;font-weight:600;color:var(--muted);line-height:1.7}
+.iasteps li+li{margin-top:5px}
+.iasteps b{color:var(--fg);font-weight:800}
+.iabtn{display:block;width:100%;font:inherit;font-size:15px;font-weight:800;color:#fff;border:0;border-radius:12px;
+  padding:14px;min-height:52px;cursor:pointer;background:linear-gradient(135deg,var(--accent),var(--accent2));
+  box-shadow:var(--shadow)}
+@media (prefers-color-scheme:dark){.iabtn{color:var(--afg)}}
+.iafine{margin:12px 0 0;font-size:12px;font-weight:600;color:var(--muted);line-height:1.6}
+.iafine button{font:inherit;font-size:12px;font-weight:700;color:var(--muted);background:none;border:0;padding:6px 8px;
+  text-decoration:underline;cursor:pointer;min-height:36px}
+.dwarn{margin:10px 0 0;padding:10px 12px;border-radius:10px;background:var(--warnbg);font-size:12.5px;font-weight:700;line-height:1.6}
+/* 문장 속 단추라 줄 높이는 그대로 두고(음수 여백) 누르는 면만 넓힌다 */
+.dwarn button{font:inherit;font-size:12.5px;font-weight:800;color:var(--accent);background:none;border:0;padding:9px 2px;margin:-9px 0;
+  text-decoration:underline;cursor:pointer}
+.ad-lab{display:block;text-align:center;font-size:9.5px;font-weight:700;letter-spacing:.14em;color:var(--muted);opacity:.7;margin:12px 0 -4px}
+body.no-ad .ad-slot,.ad-none{display:none !important}
+/* PC 옆 칸 맨 위 320×50 (좁은 화면에서는 숨긴다) */
+@media (max-width:979px){#ad-side{display:none}}
+@media (min-width:980px){#ad-side{margin:14px auto 0}}
+
+/* ── 하단 오버형 ── 콘텐츠를 가리지 않도록 본문 아래 여백을 같이 늘린다(애드핏: 콘텐츠를 덮는 배치 금지).
+   문항에 답하는 중·결과 카드를 보는 중에는 띄우지 않는다 — 핵심 행동 중 광고 노출 금지 조항 */
+#anchor{position:fixed;left:0;right:0;bottom:0;z-index:45;display:flex;align-items:center;justify-content:center;
+  background:var(--card);border-top:1px solid var(--line);box-shadow:0 -8px 22px -14px rgba(0,0,0,.55);
+  padding:8px 4px calc(8px + env(safe-area-inset-bottom));transform:translateY(120%);
+  /* 내려가 있어도 「광고」 라벨(top:-11px)과 닫기(top:-38px)는 바 위쪽에 붙어 있어 화면에 걸쳐 보인다 → 통째로 감춘다.
+     미끄러져 내려간 뒤(.22s) 감추고, 올라올 때는 바로 보이게 한다.
+     ins 는 바가 올라온 뒤에 preload 로 만들므로 애드핏 보임 검사와는 무관하다 */
+  visibility:hidden;pointer-events:none;transition:transform .22s,visibility 0s linear .22s}
+#anchor.on{transform:none;visibility:visible;pointer-events:auto;transition:transform .22s,visibility 0s}
+#anchor .ad-slot{margin:0}
+#anchor .amk{position:absolute;left:10px;top:-11px;font-size:9px;font-weight:700;letter-spacing:.1em;color:var(--muted);
+  background:var(--card);border:1px solid var(--line);border-radius:5px;padding:0 5px;line-height:15px}
+/* 닫기는 광고 영역 밖에 둔다 — 광고 안에 닫기 버튼을 넣는 것은 금지(오클릭 방지) */
+#anchor .axl{position:absolute;right:6px;top:-38px;width:36px;height:36px;border-radius:50%;cursor:pointer;
+  border:1px solid var(--line);background:var(--card);color:var(--muted);font-size:13px;line-height:1;box-shadow:var(--shadow)}
+#anchor .axl::before{content:'';position:absolute;inset:-6px}
+body.anch .wrap{padding-bottom:calc(124px + env(safe-area-inset-bottom))}
+body.anch #toast{bottom:calc(118px + env(safe-area-inset-bottom))}
+@media (min-width:980px){#anchor{display:none}}
+
+/* ── 저장 완료 카드 ── 화면을 덮지 않고 본문 흐름 안에 펼친다(애드핏: 콘텐츠를 덮거나 가리는 영역에 광고 배치 금지) */
+#doneCard{border-color:color-mix(in srgb,var(--ok) 40%,var(--line))}
+#doneCard .ad-lab{margin-top:16px}
+.dmsg{margin:0 0 10px;font-size:14px;font-weight:700;line-height:1.6}
+.dsteps{margin:0;padding:0 0 0 20px;font-size:13px;font-weight:600;line-height:1.75;color:var(--muted)}
+.dsteps b{color:var(--fg);font-weight:800}
+
+
+/* ══════════ 머리 ══════════ */
+header{text-align:center;padding:16px 0 2px}
+.logo{display:inline-flex;align-items:center;gap:10px;margin:0;font-size:23px;font-weight:800;letter-spacing:-.02em}
+.logo .ico{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;font-size:18px;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));box-shadow:var(--shadow)}
+.tag{margin:6px 0 0;font-size:13.5px;font-weight:600;color:var(--muted)}
+.tag b{color:var(--fg)}
+
+/* ══════════ 틀 ══════════ */
+.grid{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-top:6px}
+@media (min-width:980px){.grid{grid-template-columns:minmax(0,1fr) 340px;align-items:start}
+  .side{position:sticky;top:12px}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:18px 16px;margin:0 0 14px}
+@media (min-width:600px){.card{padding:22px 22px}}
+.card h2{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 12px;font-size:17px;font-weight:800;letter-spacing:-.02em}
+.card h3{font-size:15px;font-weight:800;margin:18px 0 8px}
+.muted{color:var(--muted)}
+.small{font-size:12.5px}
+
+/* ══════════ 단추 ══════════ */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;font:inherit;font-size:14.5px;font-weight:800;
+  min-height:46px;padding:10px 16px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--fg);cursor:pointer}
+.btn:hover{border-color:color-mix(in srgb,var(--accent) 45%,var(--line))}
+.btn.pri{border:0;color:#fff;background:linear-gradient(135deg,var(--accent),var(--accent2));box-shadow:var(--shadow)}
+@media (prefers-color-scheme:dark){.btn.pri{color:var(--afg)}}
+.btn.big1{width:100%;min-height:54px;font-size:16.5px}
+.btn:focus-visible,.opt:focus-visible,.mini:focus-visible{outline:3px solid color-mix(in srgb,var(--accent) 60%,transparent);outline-offset:2px}
+.mini{font:inherit;font-size:12.5px;font-weight:700;color:var(--muted);background:none;border:1px solid var(--line);border-radius:999px;
+  padding:6px 12px;min-height:36px;cursor:pointer}
+.hist{margin:0;padding:0;list-style:none}
+.hist li{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px dashed var(--line);font-size:13px;font-weight:700}
+.hist li:last-child{border-bottom:0}
+.hist .hd{flex:0 0 auto;width:76px;color:var(--muted);font-variant-numeric:tabular-nums}
+.hist .hb{flex:1 1 auto;height:9px;border-radius:99px;background:var(--line);overflow:hidden}
+.hist .hb i{display:block;height:100%;border-radius:99px}
+.hist .hs{flex:0 0 auto;width:52px;text-align:right;font-variant-numeric:tabular-nums}
+.how dl{margin:0;font-size:13px;line-height:1.6}
+.how dt{font-weight:800;margin-top:8px}
+.how dt:first-child{margin-top:0}
+.how dd{margin:2px 0 0;color:var(--muted);font-weight:600}
+.lvls{margin:10px 0 0;padding:0;list-style:none;font-size:12.5px;font-weight:700}
+.lvls li{display:flex;align-items:center;gap:8px;padding:4px 0}
+.lvls i{width:12px;height:12px;border-radius:4px;flex:0 0 auto}
+
+/* ══════════ 안내 글 ══════════ */
+#info .card p,#info .card li{font-size:14.5px;line-height:1.8}
+#info .card p{margin:0 0 10px}
+#info ul,#info ol{padding-left:20px;margin:0 0 10px}
+.tbl{overflow-x:auto;margin:0 0 12px}
+.tbl table{border-collapse:collapse;width:100%;min-width:520px;font-size:13.5px}
+.tbl th,.tbl td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top;line-height:1.6}
+.tbl th{background:var(--card2);font-weight:800;white-space:nowrap}
+.faq details{border-bottom:1px solid var(--line);padding:4px 0}
+.faq summary{cursor:pointer;font-size:15px;font-weight:800;padding:10px 0;min-height:44px;line-height:1.5}
+.faq details p{margin:0 0 10px;font-size:14px;line-height:1.8;color:var(--muted);font-weight:600}
+.rel{display:flex;flex-wrap:wrap;gap:8px}
+.rel a{display:inline-flex;align-items:center;min-height:40px;padding:8px 13px;border-radius:999px;border:1px solid var(--line);
+  background:var(--card2);color:var(--fg);font-size:13.5px;font-weight:700;text-decoration:none}
+.rel a:hover{border-color:var(--accent)}
+footer{text-align:center;font-size:12px;font-weight:600;color:var(--muted);padding:6px 0 18px;line-height:1.7}
+
+#toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translate(-50%,20px);z-index:99;max-width:min(92vw,460px);
+  padding:11px 16px;border-radius:12px;background:#1f1b17;color:#fff;font-size:13.5px;font-weight:700;line-height:1.5;
+  box-shadow:0 10px 30px -10px rgba(0,0,0,.6);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;text-align:center}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+@media (prefers-reduced-motion:reduce){.bar .tr i,.qbar i,.mdot{transition:none}}
+@media print{.ad-slot,#anchor,.iabar,header .tag,.actions,.side,#info,footer{display:none !important}}
+
+/* 취향 — 젊은 취향 · 어른 취향 두 칸 막대 */
+.talk{margin:6px 0 0}
+
+/* ══════════ 고르는 칸 ══════════ */
+.fld{margin:0 0 16px;min-width:0}
+.fl{display:block;font-size:13.5px;font-weight:800;margin:0 0 7px}
+.fl em{font-style:normal;font-weight:600;color:var(--muted);font-size:12px}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chip{display:inline-flex;align-items:center;justify-content:center;gap:6px;font:inherit;font-size:13.5px;font-weight:700;min-height:42px;padding:7px 13px;
+  border-radius:999px;border:1.5px solid var(--line);background:var(--card2);color:var(--fg);cursor:pointer;line-height:1.25}
+.chip i{font-style:normal;font-size:17px;line-height:1;font-family:'Segoe UI Emoji','Apple Color Emoji','Noto Color Emoji',sans-serif}
+.chip:hover{border-color:color-mix(in srgb,var(--accent) 50%,var(--line))}
+.chip.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 11%,var(--card))}
+.chip:focus-visible,.cell:focus-visible,.step button:focus-visible,.del:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.inp{display:block;margin:0 0 16px}
+.inp span{display:block;font-size:13.5px;font-weight:800;margin:0 0 6px}
+.inp span em{font-style:normal;font-weight:600;color:var(--muted);font-size:12px}
+.inp input,.inp textarea,.prow input,.nbox input{width:100%;font:inherit;font-size:16px;font-weight:600;min-height:46px;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--card2);color:var(--fg)}
+.inp textarea{min-height:92px;resize:vertical;display:block}
+input:focus,textarea:focus{outline:none;border-color:var(--accent)!important}
+.row2{display:grid;grid-template-columns:minmax(0,1fr);gap:0 12px}
+@media (min-width:560px){.row2{grid-template-columns:2fr 1fr}}
+.nbox{display:flex;flex-wrap:wrap;gap:7px;align-items:center}
+.nbox label{display:flex;align-items:center;gap:6px;font-size:13.5px;font-weight:700}
+.nbox input{width:84px;min-height:42px;text-align:center}
+.btn:disabled,.mini:disabled{opacity:.45;cursor:default}
+.actions{display:flex;flex-wrap:wrap;gap:8px}
+.actions .btn{flex:1 1 140px}
+#playFoot .actions .btn{flex:1 1 90px;padding:10px 8px}
+
+/* 상품 줄 */
+.prow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.7fr) auto 40px;gap:6px;align-items:center;margin:0 0 8px;padding:0 0 0 9px;border-left:5px solid var(--rk);border-radius:4px}
+.step{display:flex;border:1.5px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card2)}
+.step button{width:42px;min-height:43px;border:0;background:none;color:var(--fg);font:inherit;font-size:19px;font-weight:800;cursor:pointer}
+.prow .step .pc{width:46px;min-height:43px;border:0;border-radius:0;text-align:center;padding:4px;background:transparent}
+.del{width:40px;height:42px;border:0;background:none;color:var(--muted);font:inherit;font-size:14px;cursor:pointer}
+.del:disabled{opacity:.3}
+@media (max-width:559px){.prow{grid-template-columns:minmax(0,1fr) auto 40px;row-gap:5px;margin-bottom:13px}.prow .pg{grid-column:1/-1;grid-row:2}}
+.mmsg{margin:4px 0 16px;padding:11px 13px;border-radius:12px;background:var(--infobg);font-size:13.5px;font-weight:600;line-height:1.65;color:var(--info)}
+.mmsg b{color:var(--fg)}
+.mmsg.bad{background:var(--dangerbg);color:var(--danger);font-weight:800}
+
+/* ══════════ 뽑기판 ══════════ */
+#playCard h2 .meta{font-size:12.5px;font-weight:800;color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,transparent);padding:4px 10px;border-radius:999px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.phint{margin:-4px 0 10px;font-size:13px;font-weight:700;color:var(--muted)}
+.turn{display:flex;align-items:center;gap:10px;margin:0 0 10px;padding:8px 8px 8px 14px;border-radius:12px;background:color-mix(in srgb,var(--accent) 10%,var(--card));font-size:14px;font-weight:700}
+.turn b{font-size:17px;font-weight:900;flex:1 1 auto;min-width:0}
+#board{border-radius:16px;padding:12px;border:5px solid var(--edge);background:linear-gradient(135deg,var(--bg1),var(--bg2));box-shadow:inset 0 0 0 2px rgba(255,255,255,.28),var(--shadow)}
+.bttl{margin:0 auto 11px;width:fit-content;max-width:94%;padding:6px 20px;border-radius:10px;background:var(--ttb);color:var(--ttl);font-size:19px;font-weight:900;letter-spacing:-.02em;text-align:center;line-height:1.35;box-shadow:0 2px 0 rgba(0,0,0,.18)}
+#cells{display:grid;gap:7px;justify-content:center}
+@media (max-width:640px){#cells{gap:5px}#board{padding:8px;border-width:4px}}
+.cell{position:relative;aspect-ratio:1/1.08;min-width:0;padding:0;border:0;border-radius:6px;cursor:pointer;font:inherit;color:var(--num);overflow:hidden;touch-action:manipulation;
+  background:repeating-linear-gradient(90deg,rgba(0,0,0,.05) 0 2px,transparent 2px 7px),linear-gradient(180deg,var(--cv),var(--cv2));
+  box-shadow:0 2px 0 rgba(0,0,0,.28),inset 0 0 0 1px rgba(255,255,255,.5);transition:transform .12s}
+.cell::before{content:'';position:absolute;inset:3px;border:1.5px dashed color-mix(in srgb,var(--num) 38%,transparent);border-radius:4px}
+.cell span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:calc(var(--cw)*.36);font-weight:900;font-variant-numeric:tabular-nums;line-height:1.1}
+@media (hover:hover){.cell:not(.op):hover{transform:translateY(-3px) rotate(-1.5deg)}}
+.cell.op{background:#fffdf7;color:var(--rk);box-shadow:inset 0 3px 6px rgba(0,0,0,.28),inset 0 0 0 2px var(--rk)}
+.cell.op::before{display:none}
+.cell.op span{padding:2px 4px;text-align:center;word-break:keep-all;overflow-wrap:anywhere;font-size:calc(var(--cw)*.34)}
+.cell.op span.l1{font-size:calc(var(--cw)*.23)}
+.cell.op span.l2{font-size:calc(var(--cw)*.2)}
+.cell.op span.l3{font-size:calc(var(--cw)*.165)}
+.cell.lose{background:#ece7dc;box-shadow:inset 0 3px 6px rgba(0,0,0,.25)}
+.cell.pop{animation:pop .35s ease-out}
+@keyframes pop{0%{transform:scale(.7)}60%{transform:scale(1.12)}100%{transform:none}}
+@media (prefers-reduced-motion:reduce){.cell.pop{animation:none}}
+.left{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0;padding:0;list-style:none}
+.left li{display:flex;align-items:center;gap:6px;min-height:34px;padding:4px 10px;border-radius:10px;border:1px solid var(--line);border-left:5px solid var(--rk);background:var(--card2);font-size:13px;font-weight:700}
+.left b{font-weight:900}.left span{color:var(--muted)}.left em{font-style:normal;font-weight:900;font-variant-numeric:tabular-nums}.left small{font-weight:700;color:var(--muted)}
+.left .z{opacity:.5;text-decoration:line-through}
+.subrow{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+#bSeed{align-self:center;margin-left:auto;font-size:12px;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums}
+#live{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+/* 큰 화면 — 판만 꽉 채운다 */
+body.full #playCard{position:fixed;inset:0;z-index:60;margin:0;border:0;border-radius:0;overflow:auto;padding:10px 18px}
+body.full .full-hide,body.full .phint{display:none}
+body.full #playCard h2{margin-bottom:6px}
+
+/* ══════════ 종이 뜯는 창 ══════════ */
+#tkBox{position:fixed;inset:0;z-index:80;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:18px;background:rgba(20,12,6,.8)}
+#tkBox.on{display:flex}
+.tkw{min-height:26px;color:#fff;font-size:18px;font-weight:900}
+#tk{position:relative;width:min(88vw,520px);aspect-ratio:1.62;border-radius:14px;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;filter:drop-shadow(0 18px 30px rgba(0,0,0,.5))}
+.tkin{position:absolute;inset:0;border-radius:14px;background:radial-gradient(circle at 50% 40%,#fff,#fff8e6);border:6px double var(--rk);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:14px;text-align:center;color:var(--rk)}
+#tkN{font-size:min(21vw,122px);font-weight:900;line-height:1.05;letter-spacing:-.03em}
+#tkN.l2{font-size:min(11.5vw,66px)}#tkN.l3{font-size:min(8vw,46px)}
+#tkG{font-size:min(6vw,30px);font-weight:800;color:#3f3a33}
+#tk.lose .tkin{background:#efeae0}
+.tkcv{position:absolute;inset:0;border-radius:14px;color:var(--num);display:flex;align-items:center;justify-content:center;
+  background:repeating-linear-gradient(90deg,rgba(0,0,0,.045) 0 3px,transparent 3px 11px),linear-gradient(180deg,var(--cv),var(--cv2))}
+.tkcv::before{content:'';position:absolute;inset:9px;border:3px dashed color-mix(in srgb,var(--num) 40%,transparent);border-radius:8px}
+#tkNo{font-size:min(25vw,144px);font-weight:900;line-height:1}
+.tkarr{position:absolute;left:0;right:0;bottom:7%;text-align:center;font-size:14px;font-weight:800}
+.tkfl{position:absolute;top:-3%;height:106%;opacity:0;border-radius:0 60px 60px 0;pointer-events:none;
+  background:linear-gradient(90deg,rgba(0,0,0,.35),#d9cdb4 14%,#fff8e6 55%,#cdbf9f);box-shadow:14px 6px 22px rgba(0,0,0,.4)}
+.tkb{display:flex;gap:10px;width:min(88vw,520px)}
+.tkb .btn{flex:1 1 0;min-height:54px;font-size:16px}
+#conf{position:fixed;inset:0;z-index:85;pointer-events:none;overflow:hidden}
+#conf i{position:absolute;top:-20px;width:10px;height:16px;border-radius:2px;animation:fall 2s linear forwards}
+@keyframes fall{to{transform:translate3d(20px,108vh,0) rotate(var(--r))}}
+
+/* ══════════ 확률·기록 ══════════ */
+.pin{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:800;margin:0 0 10px}
+.pin input{flex:1 1 auto;min-width:0;height:36px;accent-color:var(--accent)}
+.pin output{min-width:48px;text-align:right;color:var(--accent);font-variant-numeric:tabular-nums}
+.plist{margin:0;padding:0;list-style:none}
+.plist li{display:grid;grid-template-columns:96px 1fr 56px;gap:8px;align-items:center;padding:6px 0;font-size:13px;font-weight:700}
+.plist .fin{display:block;color:var(--muted)}
+.plist b{min-width:0}
+.plist i{height:10px;border-radius:99px;background:var(--line);overflow:hidden}
+.plist u{display:block;height:100%;border-radius:99px;background:var(--rk,var(--accent))}
+.plist em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums;font-weight:900}
+.plist .any{border-top:1px dashed var(--line);margin-top:4px;padding-top:10px}
+.log{margin:0;padding:0;list-style:none;max-height:340px;overflow:auto}
+.log li{display:flex;align-items:center;gap:8px;padding:8px 2px;border-bottom:1px dashed var(--line);font-size:13px;font-weight:600}
+.log i{font-style:normal;width:22px;color:var(--muted);font-variant-numeric:tabular-nums}
+.log span{flex:1 1 auto;min-width:0}
+.log em{font-style:normal;font-weight:900;text-align:right;color:color-mix(in srgb,var(--rk) 60%,var(--fg))}
+.log em small{display:block;font-size:11.5px;font-weight:600;color:var(--muted)}
+.log .none{color:var(--muted);border:0;line-height:1.6}
+
+/* ══════════ 인쇄 ══════════ */
+.pv{position:relative;margin:4px 0 12px;display:flex;justify-content:center;background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:12px;overflow:hidden}
+.pv canvas{width:100%;max-width:330px;height:auto;border-radius:4px;box-shadow:var(--shadow);background:#fff}
+.pv.sec canvas{filter:blur(13px)}
+#pPeek{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);white-space:nowrap}
+.pinfo{margin:0 0 8px;font-size:13px;font-weight:700;color:var(--muted)}
+.disc{margin:12px 0 0;font-size:12.5px;font-weight:600;color:var(--muted);line-height:1.65}
+#info .faq{overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<div class="wrap">
+<!-- 인앱 브라우저 안내 띠 -->
+<div class="iabar" id="iabar" role="note">
+  <div class="ia-t"><span id="iaMsg">앱 안에서는 도안 저장이 안 될 수 있어요.</span><small id="iaSub">뽑기는 그대로 돼요.</small></div>
+  <button class="ia-go" id="iaGo" type="button">다른 브라우저로 열기</button>
+  <button class="ia-x" id="iaX" type="button" aria-label="안내 닫기">✕</button>
+</div>
+<!-- 광고 자리 ① 맨 위 · 320×50 (모바일·PC 같은 크기) -->
+<div class="ad-slot ad-top" id="ad-top"></div>
+
+<header>
+  <h1 class="logo"><span class="ico" aria-hidden="true">🎟️</span>뽑기판 만들기</h1>
+  <p class="tag">상품과 개수만 적으면 <b>추억의 종이 뽑기판</b> 완성 — 화면에서 뜯고, <b>A4 도안</b>으로 인쇄도 돼요</p>
+</header>
+
+<div class="grid">
+<main id="main">
+  <!-- ══════════ 뽑기판 ══════════ -->
+  <section class="card" id="playCard">
+    <h2><span>🎟️ 뽑기판</span><span class="meta" id="restMeta"></span></h2>
+    <p class="phint" id="playHint"></p>
+    <div class="turn hide" id="turn"><span>이번 차례</span><b id="turnName"></b><button class="mini" id="turnSkip" type="button">다음 사람</button></div>
+    <div id="board"><div class="bttl" id="bTitle"></div><div id="cells"></div></div>
+    <div id="playFoot">
+      <ul class="left" id="left" aria-label="남은 상품"></ul>
+      <div class="actions">
+        <button class="btn pri" id="btnNew" type="button">🔄 새 판</button>
+        <button class="btn" id="btnFull" type="button">🖥️ 큰 화면</button>
+        <button class="btn full-hide" id="btnLink" type="button">🔗 판 링크</button>
+      </div>
+      <div class="subrow">
+        <button class="mini" id="btnUndo" type="button">↩ 방금 칸 되돌리기</button>
+        <button class="mini" id="btnFast" type="button"></button>
+        <button class="mini" id="btnSnd" type="button"></button>
+        <button class="mini full-hide" id="btnAll" type="button">남은 칸 모두 열기</button>
+        <span id="bSeed"></span>
+      </div>
+    </div>
+    <div id="live" aria-live="polite"></div>
+  </section>
+
+  <!-- ══════════ 만들기 ══════════ -->
+  <section class="card" id="makeCard">
+    <h2>✏️ 내 뽑기판으로 고치기</h2>
+    <div class="fld"><span class="fl">예시로 시작하기</span><div class="chips" id="presets"></div></div>
+    <div class="row2">
+      <label class="inp"><span>뽑기판 제목</span><input id="mTitle" type="text" maxlength="24" autocomplete="off" placeholder="예: 송년회 뽑기판"></label>
+      <label class="inp"><span>꽝 칸에 적을 말</span><input id="mLose" type="text" maxlength="12" autocomplete="off" placeholder="꽝"></label>
+    </div>
+    <div class="fld"><span class="fl">칸 수 <em>(4~200칸)</em></span>
+      <div class="nbox"><div class="chips" id="mNs"></div><label><input id="mN" type="number" inputmode="numeric" min="4" max="200" aria-label="칸 수 직접 적기">칸</label></div></div>
+    <div class="fld"><span class="fl">등수 · 상품 · 개수</span><div id="rows"></div>
+      <button class="btn" id="btnAdd" type="button">+ 상품 줄 추가</button></div>
+    <p class="mmsg" id="makeMsg" aria-live="polite"></p>
+    <div class="fld"><span class="fl">판 모양</span><div class="chips" id="mTh"></div></div>
+    <label class="inp"><span>뽑을 사람 <em>(선택 · 한 줄에 한 명, 적으면 차례를 알려 줘요)</em></span><textarea id="names" rows="3" placeholder="홍길동&#10;홍길순&#10;아무개"></textarea></label>
+    <button class="btn big1" id="btnMake" type="button">🔄 자리 다시 섞어 새 판 걸기</button>
+  </section>
+
+  <!-- ══════════ 인쇄 ══════════ -->
+  <section class="card" id="printCard">
+    <h2>🖨️ 종이 뽑기판 도안 인쇄</h2>
+    <div class="fld"><span class="fl">무엇을 인쇄할까요?</span><div class="chips" id="pKind">
+      <button class="chip" type="button" data-v="door">뽑기판 (위판+아래판)</button>
+      <button class="chip" type="button" data-v="slip">접는 쪽지</button>
+      <button class="chip" type="button" data-v="answer">진행자용 정답표</button></div></div>
+    <div class="fld" id="pSizeF"><span class="fl">칸 크기</span><div class="chips" id="pSize">
+      <button class="chip" type="button" data-v="one">한 장에 모두</button>
+      <button class="chip" type="button" data-v="big">크게 (한 장에 20칸)</button></div></div>
+    <p class="pinfo" id="pInfo"></p>
+    <div class="pv" id="pPv"><canvas id="pCv" width="827" height="1170" aria-label="인쇄 미리보기"></canvas><button class="btn hide" id="pPeek" type="button">🙈 정답 보기</button></div>
+    <div class="actions">
+      <button class="btn pri" id="btnPdf" type="button">⬇️ PDF로 저장</button>
+      <button class="btn" id="btnPng" type="button">📷 지금 판 그림 저장</button>
+    </div>
+    <p class="disc">화면의 판과 인쇄한 판은 자리가 같아요. 종이로 쓸 때는 인쇄 전에 「새 판」을 한 번 눌러, 화면에서 이미 뜯어 본 판이 아닌 새 자리로 뽑으세요.</p>
+  </section>
+
+  <!-- 광고 자리 ③ 완료 카드 · 300×250 — 저장한 뒤에만 본문에 펼친다(화면을 덮지 않는다) -->
+  <section class="card hide" id="doneCard" aria-live="polite">
+    <h2><span>✅ 저장 완료</span><button class="mini" id="doneX" type="button">닫기</button></h2>
+    <p class="dmsg" id="doneMsg"></p>
+    <ol class="dsteps" id="doneSteps"></ol>
+    <div class="dwarn hide" id="doneInapp">앱 안에서는 저장이 안 될 수 있어요. <button type="button" id="doneGo">다른 브라우저로 열기</button></div>
+    <div id="doneAd"><span class="ad-lab">광고</span><div class="ad-slot" id="ad-done"></div></div>
+  </section>
+</main>
+
+<aside class="side">
+  <!-- 광고 자리 ② PC 옆 칸 맨 위 · 320×50 (휴대폰에서는 숨김) -->
+  <div class="ad-slot" id="ad-side"></div>
+  <section class="card" id="logCard">
+    <h2><span>📋 뽑은 기록</span><button class="mini hide" id="btnCopyLog" type="button">복사</button></h2>
+    <ol class="log" id="log"></ol>
+  </section>
+  <section class="card" id="probCard">
+    <h2>🎯 지금 뽑으면 나올 확률</h2>
+    <div class="pin"><label for="pTry">앞으로</label><input type="range" id="pTry" min="1" max="50" value="1"><output id="pTryN" for="pTry">1번</output></div>
+    <ul class="plist" id="pList"></ul>
+    <p class="disc">남은 칸과 남은 상품으로 계산해요. 뜯을 때마다 바뀝니다.</p>
+  </section>
+</aside>
+</div>
+
+<div id="info">
+<section class="card" id="guide">
+  <h2>뽑기판 만드는 법</h2>
+  <ol>
+    <li><b>예시를 하나 고르세요.</b> 송년회·교실·가게 행사·설날·벌칙·소원 뽑기판이 준비돼 있어요.</li>
+    <li><b>등수와 상품, 개수를 고치세요.</b> 남는 칸은 저절로 꽝이 됩니다. 꽝 대신 「다음 기회에」처럼 바꿔도 돼요.</li>
+    <li><b>번호를 눌러 뜯으세요.</b> 종이를 옆으로 쭉 밀면 뜯어지고, 남은 상품 개수가 바로 줄어들어요.</li>
+  </ol>
+  <p>여럿이 볼 때는 「큰 화면」을 누르면 판이 화면에 꽉 차요. 뽑을 사람 이름을 적어 두면 차례를 알려 주고, 누가 무엇을 뽑았는지 기록에 남습니다.</p>
+</section>
+
+<section class="card">
+  <h2>칸 수와 상품은 몇 개가 좋을까?</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>쓰는 곳</th><th>칸 수</th><th>상품 구성 예</th><th>첫 칸 상품 확률</th></tr></thead>
+    <tbody>
+      <tr><td>벌칙 놀이</td><td>20칸</td><td>벌칙 11 · 통과 9</td><td>55%</td></tr>
+      <tr><td>한 반 칭찬용</td><td>30칸</td><td>1등 1 · 2등 3 · 3등 6 · 4등 12</td><td>73.3%</td></tr>
+      <tr><td>20~30명 모임</td><td>50칸</td><td>1등 1 · 2등 3 · 3등 6 · 4등 15</td><td>50%</td></tr>
+      <tr><td>가게 행사</td><td>100칸</td><td>1등 1 · 2등 9 · 3등 20 · 4등 40</td><td>70%</td></tr>
+    </tbody>
+  </table></div>
+  <p>칸은 <b>뽑을 사람 수보다 넉넉하게</b> 잡으세요. 마지막 사람도 고르는 재미가 남습니다. 꽝이 너무 많으면 금방 시들해지니, 사탕처럼 작은 상품을 넉넉히 넣어 절반쯤은 무언가 받게 하는 편이 분위기가 좋아요.</p>
+</section>
+
+<section class="card">
+  <h2>종이 뽑기판 도안, 이렇게 만들어요</h2>
+  <ol>
+    <li>「뽑기판 (위판+아래판)」을 PDF로 저장해 <b>실제 크기(100%)</b>로 인쇄합니다. 아래 글자가 비치지 않게 위판은 조금 두꺼운 종이가 좋아요.</li>
+    <li><b>위판</b>의 점선 세 변(왼쪽·아래·오른쪽)만 칼로 오립니다. 위쪽은 문의 경첩이라 그대로 둡니다.</li>
+    <li><b>아래판</b>에 위판을 맞춰 올리고, 칸 사이 여백에만 풀칠합니다. 문 안쪽에 풀이 묻으면 열리지 않아요.</li>
+    <li>문이 저절로 들뜨면 아래쪽에 작은 스티커를 붙여 두세요.</li>
+  </ol>
+  <p>오리기가 번거로우면 <b>접는 쪽지</b>를 고르세요. 잘라서 접어 상자에 넣으면 바로 쓸 수 있습니다.</p>
+</section>
+
+<section class="card faq">
+  <h2>자주 묻는 질문</h2>
+  <details><summary>뽑기판에서 1등은 어느 자리에 있나요?</summary>
+    <p>이 도구는 새 판을 걸 때마다 모든 칸을 무작위로 섞어요. 가운데든 귀퉁이든 1등이 있을 확률은 똑같습니다. 50칸에 1등이 하나면 어느 칸이나 2%예요. 파는 종이 뽑기판의 1등 자리는 이 도구로 알 수 없습니다.</p></details>
+  <details><summary>먼저 뽑는 사람이 유리한가요?</summary>
+    <p>판을 걸기 전에 보면 몇 번째로 뽑든 1등이 나올 확률이 같아요. 다만 앞사람 결과를 보고 나면 남은 확률이 달라집니다. 꽝이 나올수록 올라가고, 하나뿐인 1등이 나온 뒤에는 0%가 돼요. 「지금 뽑으면 나올 확률」 칸에서 바로 볼 수 있습니다.</p></details>
+  <details><summary>진행하는 사람이 결과를 미리 볼 수 있나요?</summary>
+    <p>네, 인쇄에서 「진행자용 정답표」를 고르면 볼 수 있어요. 종이 뽑기판을 확인할 때 쓰라고 만든 것이니, 진행자도 함께 뽑는다면 열어 보지 마세요.</p></details>
+  <details><summary>링크를 보내면 여럿이 한 판을 같이 뜯나요?</summary>
+    <p>아니에요. 링크를 받은 사람은 <b>자리가 같은 판을 처음부터 따로</b> 뜯습니다. 한 판을 같이 뽑으려면 한 화면에서 돌아가며 뽑거나, 화면을 공유해 번호를 불러 달라고 하세요.</p></details>
+  <details><summary>창을 닫으면 뜯은 칸이 사라지나요?</summary>
+    <p>이 브라우저에 저장돼서 다시 열면 이어집니다. 다른 기기로는 옮겨지지 않고, 인터넷 사용 기록에서 사이트 데이터를 지우면 함께 지워져요. 적은 이름과 상품은 서버로 보내지 않습니다.</p></details>
+  <details><summary>가게 행사에 써도 되나요?</summary>
+    <p>무료로 쓰셔도 됩니다. 상품 개수를 손님이 볼 수 있게 적어 두면 뒷말이 없어요. 돈을 걸거나 돈을 받고 뽑게 하는 용도로는 쓰지 마세요.</p></details>
+</section>
+
+<section class="card">
+  <h2>같이 보면 좋은 도구</h2>
+  <div class="rel"><a href="https://hwj-hub.github.io/prize_draw/" target="_blank" rel="noopener">추첨 프로그램</a><a href="https://hwj-hub.github.io/manito_draw/" target="_blank" rel="noopener">마니또 뽑기</a><a href="https://hwj-hub.github.io/bingo_maker/" target="_blank" rel="noopener">빙고 만들기</a><a href="https://hwj-hub.github.io/reward_chart/" target="_blank" rel="noopener">칭찬스티커판 만들기</a><a href="https://hwj-hub.github.io/yut_nori/" target="_blank" rel="noopener">윷놀이</a><a href="https://hwj-hub.github.io/balance_game/" target="_blank" rel="noopener">밸런스 게임</a></div>
+</section>
+</div>
+
+<footer>뽑기판 만들기 · 무료 · 회원가입 없음 · 적은 내용은 서버로 보내지 않습니다<br>재미로 하는 놀이와 행사 진행용 도구예요.</footer>
+</div>
+
+<!-- 종이 뜯는 창 — 번호를 누른 때만 열린다(광고 없음) -->
+<div id="tkBox" role="dialog" aria-modal="true" aria-label="종이 뜯기">
+  <div class="tkw" id="tkWho"></div>
+  <div id="tk">
+    <div class="tkin"><div id="tkN"></div><div id="tkG"></div></div>
+    <div class="tkcv" id="tkCv"><span id="tkNo"></span><span class="tkarr" aria-hidden="true">옆으로 쭉 밀어 뜯기 ➜</span></div>
+    <div class="tkfl" id="tkFl"></div>
+  </div>
+  <div class="tkb"><button class="btn" id="tkX" type="button">다른 칸 고르기</button><button class="btn pri" id="tkGo" type="button">쭉 뜯기!</button></div>
+</div>
+<div id="conf" aria-hidden="true"></div>
+
+<!-- 앱 안(네이버·카카오톡 등) 안내 창 -->
+<div class="iamodal" id="iaModal" role="dialog" aria-modal="true" aria-labelledby="iaTitle">
+  <div class="iasheet">
+    <div class="iaic">📱</div>
+    <h2 id="iaTitle">앱 안에서는 저장이 안 될 수 있습니다</h2>
+    <p class="iap" id="iaDesc"></p>
+    <ol class="iasteps" id="iaSteps"></ol>
+    <button class="iabtn" id="iaGo2" type="button">크롬에서 열기</button>
+    <p class="iafine"><button type="button" id="iaStay">그냥 볼게요</button></p>
+  </div>
+</div>
+<!-- 광고 자리 ④ 하단 오버형 · 320×50 — 아래쪽 안내 글을 읽는 구간에서만 올라온다 -->
+<div id="anchor"><span class="amk">광고</span><div class="ad-slot" id="ad-anchor"></div>
+  <button class="axl" id="anchorX" type="button" aria-label="광고 닫기">✕</button></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+"use strict";
+/* ════════════════════════════════════════════════════════════
+   뽑기판 만들기 — 라이브러리 없이 순수 JS, 서버 없음
+   종이를 뜯는 온라인 뽑기판 · 판 번호로 재현 · 남은 상품·확률 · A4 도안 PDF(순수 JS)
+   기록은 이 브라우저(localStorage)에만 남는다
+   ════════════════════════════════════════════════════════════ */
+const $ = id => document.getElementById(id);
+const ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+const esc = s => String(s).replace(/[&<>"']/g, c => ESC[c]);
+let toastT = 0;
+function toast(msg, ms) {
+  const t = $('toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), ms || 2600);
+}
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+/* ── 받침 따라 조사 ── 이름 뒤에는 되도록 「님」을 붙여 조사를 피하지만, 그래도 필요한 곳에서 쓴다 */
+function hasBatchim(s) {
+  const c = String(s).trim().slice(-1); const code = c.charCodeAt(0);
+  if (code >= 0xAC00 && code <= 0xD7A3) return (code - 0xAC00) % 28 !== 0;
+  if (/[0-9]/.test(c)) return '0136789'.indexOf(c) >= 0;
+  if (/[a-z]/i.test(c)) return /[lmnr]/i.test(c);
+  return false;
+}
+const josa = (s, a, b) => s + (hasBatchim(s) ? a : b);
+
+function copyText(text, okMsg) {
+  const done = () => toast(okMsg || '복사했어요.');
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(text).then(done, () => fallbackCopy(text, done)); return; }
+  } catch (e) { /* 아래로 */ }
+  fallbackCopy(text, done);
+}
+const canvasBlob = (cv, type, q) => new Promise((res, rej) => cv.toBlob(b => b ? res(b) : rej(new Error('toBlob')), type || 'image/png', q));
+function download(blob, name) {
+  if (IA.on) { downloadInApp(blob, name); return; }
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = name; a.rel = 'noopener';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+}
+function store(k, v) { try { if (v === undefined) return JSON.parse(localStorage.getItem('lucky_board.' + k) || 'null'); localStorage.setItem('lucky_board.' + k, JSON.stringify(v)); } catch (e) { return null; } }
+
+const baseUrl = () => location.href.split('#')[0].split('?')[0];
+function ymd(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+
+/* ════════════════════════════════════════════════════════════
+   판 — 설정(ST)과 지금 걸린 판(BD)을 나눠 둔다
+   ST : 만들기 칸에 적힌 값. BD : 실제로 뜯고 있는 판. 한 칸이라도 뜯은 뒤에는
+        개수·상품을 고쳐도 걸린 판은 그대로이고, 「새 판」을 눌러야 바뀐다
+   자리는 판 번호(6자리)와 구성으로만 정해진다 → 같은 번호·같은 구성이면 어느 기기에서나 같은 판
+   ════════════════════════════════════════════════════════════ */
+const MAXN = 200, MINN = 4, MAXP = 12;
+const PRESETS = [
+  { k: 'party', e: '🎉', l: '송년회·모임', t: '송년회 뽑기판', n: 50, lose: '꽝', th: 'retro',
+    pz: [['1등', '상품권', 1], ['2등', '커피 쿠폰', 3], ['3등', '핫팩 세트', 6], ['4등', '초콜릿', 15]] },
+  { k: 'class', e: '🏫', l: '교실 칭찬', t: '우리 반 칭찬 뽑기판', n: 30, lose: '다음 기회에', th: 'candy',
+    pz: [['1등', '자리 고르기 이용권', 1], ['2등', '급식 먼저 먹기', 3], ['3등', '연필 한 자루', 6], ['4등', '사탕', 12]] },
+  { k: 'shop', e: '🏪', l: '가게 행사', t: '고객 감사 뽑기판', n: 100, lose: '꽝', th: 'retro',
+    pz: [['1등', '대표 메뉴 무료', 1], ['2등', '음료 한 잔', 9], ['3등', '10% 할인', 20], ['4등', '사탕', 40]] },
+  { k: 'family', e: '🧧', l: '설날 가족', t: '설날 복 뽑기판', n: 30, lose: '꽝', th: 'lunar',
+    pz: [['1등', '설거지 면제권', 1], ['2등', '먹고 싶은 간식', 3], ['3등', '리모컨 1시간', 4], ['덕담', '덕담 한마디 듣기', 8]] },
+  { k: 'penalty', e: '😈', l: '벌칙', t: '벌칙 뽑기판', n: 20, lose: '통과', th: 'night',
+    pz: [['노래 한 소절', '', 2], ['애교 3초', '', 2], ['엉덩이로 이름 쓰기', '', 1], ['물 떠 오기', '', 3], ['칭찬 세 마디', '', 3]] },
+  { k: 'date', e: '💞', l: '소원·데이트', t: '소원 뽑기판', n: 24, lose: '꽝', th: 'candy',
+    pz: [['소원권', '소원 하나 들어주기', 1], ['저녁 메뉴', '내가 고르기', 3], ['안마', '10분', 4], ['영화', '내가 고르기', 4]] }
+];
+const TH = {
+  retro: { l: '추억의 문구점', e: '📜', bg: '#d8b98a', bg2: '#c49a63', edge: '#8a5a2b', cv: '#f6e7c4', cv2: '#e8d09c', num: '#7c2d12', ttl: '#7f1d1d', bar: '#fde68a' },
+  candy: { l: '알록달록', e: '🍬', bg: '#fbcfe8', bg2: '#bfdbfe', edge: '#db2777', cv: '', cv2: '', num: '#4c1d95', ttl: '#9d174d', bar: '#ffffff' },
+  lunar: { l: '설날', e: '🧧', bg: '#b91c1c', bg2: '#7f1d1d', edge: '#facc15', cv: '#fef3c7', cv2: '#fcd34d', num: '#991b1b', ttl: '#7f1d1d', bar: '#fde68a' },
+  night: { l: '밤하늘', e: '🌙', bg: '#1e2a52', bg2: '#0f172a', edge: '#818cf8', cv: '#c7d2fe', cv2: '#a5b4fc', num: '#1e1b4b', ttl: '#1e1b4b', bar: '#e0e7ff' }
+};
+const CANDY = ['#fecaca', '#fed7aa', '#fef08a', '#bbf7d0', '#bae6fd', '#ddd6fe'];
+const candyOf = i => CANDY[(i * 7 + Math.floor(i / 6)) % 6];
+/* 등수 색 — 뜯은 칸·남은 상품·도안에서 같이 쓴다 */
+const RANK = ['#b91c1c', '#c2410c', '#15803d', '#1d4ed8', '#7e22ce', '#0f766e', '#be185d', '#4d7c0f', '#0369a1', '#a16207', '#6d28d9', '#334155'];
+const LOSEC = '#6b7280';
+
+let ST = null, BD = null, OP = [], LAY = [];   /* OP: [{i, who, t}] 뜯은 차례대로 */
+
+function hashStr(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+function rng32(seed) {
+  let a = seed >>> 0;
+  return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+}
+function newSeed() {
+  const u = new Uint32Array(1);
+  try { crypto.getRandomValues(u); } catch (e) { u[0] = Math.floor(Math.random() * 4294967296); }
+  return String(100000 + u[0] % 900000);
+}
+/* 칸마다 상품 번호(-1 은 꽝). 섞기는 피셔-예이츠 */
+function layout(b) {
+  const a = [];
+  b.pz.forEach((p, k) => { for (let i = 0; i < p.c; i++) a.push(k); });
+  while (a.length < b.n) a.push(-1);
+  const r = rng32(hashStr(b.seed + '|' + b.n + '|' + b.pz.map(p => p.c).join(',')));
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); const t = a[i]; a[i] = a[j]; a[j] = t; }
+  return a;
+}
+const sumC = b => b.pz.reduce((s, p) => s + p.c, 0);
+const cut = (s, n) => Array.from(String(s == null ? '' : s).replace(/[\x00-\x1f]/g, ' ')).slice(0, n).join('');
+/* 밖에서 온 값(저장소·링크)은 모두 여기를 지난다 */
+function clean(o) {
+  if (!o || !Array.isArray(o.pz) || !o.pz.length) return null;
+  const int = (v, a, b, d) => { v = Math.floor(Number(v)); return isFinite(v) ? clamp(v, a, b) : d; };
+  return {
+    t: cut(o.t, 24), th: Object.prototype.hasOwnProperty.call(TH, o.th) ? o.th : 'retro', n: int(o.n, MINN, MAXN, 50), lose: cut(o.lose, 12) || '꽝',
+    seed: /^\d{6}$/.test(String(o.seed)) ? String(o.seed) : newSeed(),
+    pz: o.pz.slice(0, MAXP).map((p, i) => ({ n: cut(p && p.n, 14) || (i + 1) + '등', g: cut(p && p.g, 24), c: int(p && p.c, 0, MAXN, 1) }))
+  };
+}
+function fromPreset(k) {
+  const p = PRESETS.find(x => x.k === k) || PRESETS[0];
+  return clean({ t: p.t, th: p.th, n: p.n, lose: p.lose, pz: p.pz.map(a => ({ n: a[0], g: a[1], c: a[2] })) });
+}
+const copyBoard = b => JSON.parse(JSON.stringify(b));
+const layKey = b => b.n + '|' + b.pz.map(p => p.n + '/' + p.g + '/' + p.c).join(',') + '|' + b.lose;
+function hang(b, op) { BD = copyBoard(b); LAY = layout(BD); OP = op || []; }
+function saveAll() { store('st', ST); store('bd', BD); store('op', OP); store('pp', PPL); }
+
+const prizeAt = i => { const k = LAY[i]; return k < 0 ? { k: -1, n: BD.lose, g: '', col: LOSEC } : { k, n: BD.pz[k].n, g: BD.pz[k].g, col: RANK[k % RANK.length] }; };
+function leftOf() {
+  const l = BD.pz.map(p => p.c);
+  OP.forEach(o => { const k = LAY[o.i]; if (k >= 0) l[k]--; });
+  return l;
+}
+/* m칸 중 상품이 w칸일 때 d칸을 뜯어 하나라도 나올 확률 = 1 − 모두 꽝일 확률 */
+function pAny(m, w, d) {
+  if (w <= 0 || d <= 0) return 0;
+  if (d > m - w) return 1;
+  let q = 1;
+  for (let i = 0; i < d; i++) q *= (m - w - i) / (m - i);
+  return 1 - q;
+}
+function pct(p) {
+  if (p >= 1) return '100%';
+  if (p <= 0) return '0%';
+  const v = p * 100;
+  return v > 99.9 ? '99.9%+' : Math.round(v * 10) / 10 + '%';
+}
+
+/* ── 같은 판 링크 ── 판 구성과 번호를 주소 # 뒤에 싣는다(서버로 가지 않는 부분) */
+function encBoard(b) {
+  const s = JSON.stringify([1, b.t, b.th, b.n, b.lose, b.seed, b.pz.map(p => [p.n, p.g, p.c])]);
+  let bin = ''; new TextEncoder().encode(s).forEach(x => { bin += String.fromCharCode(x); });
+  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+function decBoard(h) {
+  try {
+    const bin = atob(h.replace(/-/g, '+').replace(/_/g, '/'));
+    const a = JSON.parse(new TextDecoder().decode(Uint8Array.from(bin, c => c.charCodeAt(0))));
+    if (a[0] !== 1 || !/^\d{6}$/.test(a[5])) return null;
+    const b = clean({ t: a[1], th: a[2], n: a[3], lose: a[4], seed: a[5], pz: a[6].map(p => ({ n: p[0], g: p[1], c: p[2] })) });
+    return b && sumC(b) <= b.n ? b : null;
+  } catch (e) { return null; }
+}
+
+/* ════════════════════════════════════════════════════════════
+   뽑기 — 칸을 누르면 종이가 크게 뜨고, 옆으로 쭉 밀거나 「뜯기」를 누르면 열린다
+   ════════════════════════════════════════════════════════════ */
+let PPL = { list: [], cur: 0 }, SOUND = true, FAST = false, CUR = -1, PEEL = 0, OPENED = false, DRAG = null, RAF = 0;
+
+/* ── 소리 ── 파일 없이 만든다. 종이 찢는 소리 = 거친 잡음 */
+let AC = null;
+function audio() {
+  if (!SOUND) return null;
+  try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); } catch (e) { AC = null; }
+  return AC;
+}
+function sndRip() {
+  const a = audio(); if (!a) return;
+  const len = Math.floor(a.sampleRate * .38), buf = a.createBuffer(1, len, a.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) { const x = i / len; d[i] = (Math.random() * 2 - 1) * (Math.random() < .35 ? 1 : .3) * Math.pow(1 - x, 1.2) * Math.min(1, x * 20); }
+  const s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain();
+  s.buffer = buf; f.type = 'bandpass'; f.frequency.value = 3200; f.Q.value = .6; g.gain.value = .5;
+  s.connect(f); f.connect(g); g.connect(a.destination); s.start();
+}
+function sndNote(list, gap) {
+  const a = audio(); if (!a) return;
+  list.forEach((hz, i) => {
+    const o = a.createOscillator(), g = a.createGain(), t = a.currentTime + .05 + i * gap;
+    o.type = 'triangle'; o.frequency.value = hz; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.16, t + .02); g.gain.exponentialRampToValueAtTime(.001, t + .45);
+    o.connect(g); g.connect(a.destination); o.start(t); o.stop(t + .5);
+  });
+}
+
+/* ── 판 그리기 ── */
+const isFull = () => document.body.classList.contains('full');
+function colsFor(n, w, h) {
+  if (h) {                                /* 큰 화면 — 칸이 가장 커지는 열 수 */
+    let best = 2, bs = 0;
+    for (let c = 2; c <= 25; c++) { const s = Math.min(w / c, h / Math.ceil(n / c) / 1.08); if (s > bs) { bs = s; best = c; } }
+    return best;
+  }
+  if (w < 520) return n <= 12 ? 4 : n <= 60 ? 5 : n <= 120 ? 6 : 8;
+  return n <= 12 ? 4 : n <= 20 ? 5 : n <= 36 ? 6 : 10;
+}
+function fitCols() {
+  const g = $('cells'), w = g.clientWidth; let h = 0;
+  if (isFull()) h = Math.max(120, window.innerHeight - g.getBoundingClientRect().top - $('playFoot').offsetHeight - 44);
+  const c = colsFor(BD.n, w, h), gap = w < 520 ? 5 : 7, rows = Math.ceil(BD.n / c);
+  let cw = (w - gap * (c - 1)) / c, col = 'minmax(0,1fr)';
+  if (h) { const m = (h - gap * (rows - 1)) / rows / 1.08; if (cw > m) { cw = m; col = m + 'px'; } }
+  g.style.gridTemplateColumns = 'repeat(' + c + ',' + col + ')';
+  g.style.setProperty('--cw', cw + 'px');
+}
+function cellHTML(i) {
+  if (!OP.some(x => x.i === i)) {
+    const bg = BD.th === 'candy' ? ' style="--cv:' + candyOf(i) + ';--cv2:' + candyOf(i) + '"' : '';
+    return '<button class="cell" type="button" data-i="' + i + '" aria-label="' + (i + 1) + '번 칸 뜯기"' + bg + '><span>' + (i + 1) + '</span></button>';
+  }
+  const p = prizeAt(i), L = Array.from(p.n).length;
+  return '<button class="cell op' + (p.k < 0 ? ' lose' : '') + '" type="button" data-i="' + i + '" style="--rk:' + p.col + '" aria-label="' + (i + 1) + '번 칸 ' + esc(p.n) + '"><span class="' + (L > 8 ? 'l3' : L > 4 ? 'l2' : L > 2 ? 'l1' : '') + '">' + esc(p.n) + '</span></button>';
+}
+function renderBoard() {
+  const t = TH[BD.th], bx = $('board');
+  Object.entries({ '--bg1': t.bg, '--bg2': t.bg2, '--edge': t.edge, '--cv': t.cv, '--cv2': t.cv2, '--num': t.num, '--ttl': t.ttl, '--ttb': t.bar }).forEach(([k, v]) => bx.style.setProperty(k, v || '#fff'));
+  $('bTitle').textContent = BD.t || '뽑기판';
+  let h = ''; for (let i = 0; i < BD.n; i++) h += cellHTML(i);
+  $('cells').innerHTML = h;
+  renderStat(); fitCols();
+}
+function renderStat() {
+  const left = leftOf(), rest = BD.n - OP.length, w = left.reduce((a, b) => a + b, 0), rk = k => '--rk:' + RANK[k % RANK.length];
+  $('bSeed').textContent = '판 번호 ' + BD.seed;
+  $('restMeta').textContent = '남은 칸 ' + rest + ' / ' + BD.n;
+  $('left').innerHTML = BD.pz.map((p, k) => p.c ? '<li class="' + (left[k] ? '' : 'z') + '" style="' + rk(k) + '"><b>' + esc(p.n) + '</b>' + (p.g ? '<span>' + esc(p.g) + '</span>' : '') + '<em>' + left[k] + '<small>/' + p.c + '</small></em></li>' : '').join('') +
+    (BD.n > sumC(BD) ? '<li class="' + (rest - w ? '' : 'z') + '" style="--rk:' + LOSEC + '"><b>' + esc(BD.lose) + '</b><em>' + (rest - w) + '<small>/' + (BD.n - sumC(BD)) + '</small></em></li>' : '');
+  /* 확률 */
+  const r = $('pTry'); r.max = Math.max(1, rest);
+  const d = Math.min(rest, +r.value), bar = p => '<i><u style="width:' + (p * 100).toFixed(1) + '%"></u></i><em>' + pct(p) + '</em></li>';
+  $('pTryN').textContent = d + '번';
+  $('pList').innerHTML = !rest ? '<li class="fin">모두 뜯었어요</li>' :
+    BD.pz.map((p, k) => p.c ? '<li style="' + rk(k) + '"><b>' + esc(p.n) + '</b>' + bar(pAny(rest, left[k], d)) : '').join('') +
+    '<li class="any"><b>상품 하나 이상</b>' + bar(pAny(rest, w, d));
+  /* 기록 */
+  $('log').innerHTML = OP.length ? OP.map((o, x) => { const p = prizeAt(o.i); return '<li style="--rk:' + p.col + '"><i>' + (x + 1) + '</i><span>' + (o.who ? '<b>' + esc(o.who) + '</b> ' : '') + (o.i + 1) + '번 칸</span><em>' + esc(p.n) + (p.g ? '<small>' + esc(p.g) + '</small>' : '') + '</em></li>'; }).reverse().join('') : '<li class="none">아직 뜯은 칸이 없어요. 판에서 마음에 드는 번호를 눌러 보세요.</li>';
+  $('btnUndo').disabled = !OP.length; $('btnAll').disabled = !rest; $('btnCopyLog').classList.toggle('hide', !OP.length);
+  renderTurn();
+}
+function renderTurn() {
+  const on = PPL.list.length > 0, rest = BD.n - OP.length;
+  $('turn').classList.toggle('hide', !on);
+  if (on) $('turnName').textContent = rest ? PPL.list[PPL.cur % PPL.list.length] : '끝';
+  $('playHint').textContent = !rest ? '모든 칸을 뜯었어요. 「새 판」을 누르면 자리를 다시 섞어요.' : FAST ? '번호를 누르면 바로 열려요.' : '번호를 누르고, 종이를 옆으로 쭉 밀어 뜯어 보세요.';
+}
+
+/* ── 뜯기 창 ── */
+function openTicket(i) {
+  const o = OP.find(x => x.i === i), p = prizeAt(i), t = TH[BD.th], tk = $('tk');
+  CUR = i; PEEL = 0; OPENED = !!o; DRAG = null; cancelAnimationFrame(RAF);
+  if (!o && FAST) { quickOpen(); return; }
+  tk.style.setProperty('--cv', t.cv || candyOf(i)); tk.style.setProperty('--cv2', t.cv2 || candyOf(i)); tk.style.setProperty('--num', t.num);
+  $('tkNo').textContent = i + 1;
+  /* 뜯기 전에는 안쪽 글자·색을 넣지 않는다 — 화면 읽기 프로그램이 먼저 읽거나 테두리로 새지 않게 */
+  fillTicket(o ? p : null);
+  $('tkWho').textContent = o ? (o.who || '') : (PPL.list.length ? PPL.list[PPL.cur % PPL.list.length] + ' 차례' : '');
+  setPeel(o ? 1 : 0);
+  $('tkGo').classList.toggle('hide', !!o); $('tkX').textContent = o ? '닫기' : '다른 칸 고르기';
+  document.body.classList.add('big-on'); $('tkBox').classList.add('on'); document.querySelector('.wrap').setAttribute('inert', '');
+  (o ? $('tkX') : $('tkGo')).focus({ preventScroll: true }); AD.sync();
+}
+function fillTicket(p) {
+  $('tkN').textContent = p ? p.n : ''; $('tkG').textContent = p ? p.g : '';
+  const L = p ? Array.from(p.n).length : 0; $('tkN').className = L > 7 ? 'l3' : L > 3 ? 'l2' : '';
+  $('tk').style.setProperty('--rk', p ? p.col : '#d6cfc0');
+  $('tk').classList.toggle('lose', !!p && p.k < 0);
+}
+function setPeel(v) {
+  PEEL = v; const x = (v * 100).toFixed(2) + '%', c = $('tkCv'), f = $('tkFl');
+  c.style.clipPath = 'inset(-2px -2px -2px ' + x + ')'; c.style.visibility = v >= 1 ? 'hidden' : 'visible';
+  f.style.left = x; f.style.width = Math.min(34, v * 70) + '%'; f.style.opacity = v <= 0 || v >= 1 ? 0 : 1;
+}
+function finishPeel() {
+  if (OPENED || CUR < 0) return;
+  OPENED = true;                          /* 두 번 기록하지 않게 먼저 막는다 */
+  const from = PEEL, t0 = performance.now(), ms = Math.max(180, 520 * (1 - from)), me = CUR;
+  fillTicket(prizeAt(me)); sndRip(); record(me);
+  const step = now => {
+    if (CUR !== me) return;
+    const k = clamp((now - t0) / ms, 0, 1); setPeel(from + (1 - from) * (1 - (1 - k) * (1 - k)));
+    if (k < 1) RAF = requestAnimationFrame(step); else afterOpen(me);
+  };
+  RAF = requestAnimationFrame(step);
+}
+function record(i) {
+  const who = PPL.list.length ? PPL.list[PPL.cur % PPL.list.length] : '';
+  OP.push({ i, who, t: Date.now() });
+  if (PPL.list.length) PPL.cur = (PPL.cur + 1) % PPL.list.length;
+  saveAll();
+}
+function afterOpen(i) {
+  const p = prizeAt(i);
+  $('tkGo').classList.add('hide'); $('tkX').textContent = BD.n - OP.length ? '계속 뽑기' : '닫기'; $('tkX').focus({ preventScroll: true });
+  $('live').textContent = (i + 1) + '번 칸, ' + p.n + (p.g ? ', ' + p.g : '');
+  fx(p); refreshCell(i);
+}
+function quickOpen() {                    /* 바로 열기 */
+  const i = CUR; CUR = -1; record(i); sndRip(); refreshCell(i); fx(prizeAt(i));
+  const p = prizeAt(i), who = OP[OP.length - 1].who; toast((who ? who + ' · ' : '') + (i + 1) + '번 → ' + p.n + (p.g ? ' · ' + p.g : ''));
+}
+function refreshCell(i) {
+  const c = $('cells').children[i];
+  if (c && !c.classList.contains('op')) { c.outerHTML = cellHTML(i); $('cells').children[i].classList.add('pop'); }
+  renderStat(); makeHint();
+}
+function fx(p) {
+  if (p.k < 0) { sndNote([220, 175], .14); return; }
+  sndNote(p.k === 0 ? [523, 659, 784, 1047, 1319] : [523, 659, 784], .09); confetti(p.k === 0 ? 90 : 36);
+}
+function closeTicket() {
+  if (CUR >= 0 && !OPENED && PEEL > .15) { finishPeel(); return; }
+  const i = CUR; CUR = -1; cancelAnimationFrame(RAF);
+  document.body.classList.toggle('big-on', isFull()); $('tkBox').classList.remove('on'); document.querySelector('.wrap').removeAttribute('inert');
+  if (i >= 0) { if (OPENED) refreshCell(i); const c = $('cells').children[i]; if (c) c.focus({ preventScroll: true }); }
+  AD.sync();
+}
+const CONF = ['#facc15', '#ef4444', '#22c55e', '#3b82f6', '#ec4899'];
+let confT = 0;
+function confetti(n) {
+  if (matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+  let h = '';
+  for (let i = 0; i < n; i++) h += '<i style="left:' + (Math.random() * 100).toFixed(1) + '%;background:' + CONF[i % 5] + ';animation-delay:' + (Math.random() * .5).toFixed(2) + 's;animation-duration:' + (1.5 + Math.random()).toFixed(2) + 's;--r:' + Math.round(Math.random() * 720) + 'deg"></i>';
+  $('conf').innerHTML = h; clearTimeout(confT); confT = setTimeout(() => { $('conf').innerHTML = ''; }, 3200);
+}
+
+/* 한 번 더 눌러야 되는 단추 — 창을 띄우지 않고 글자만 바꾼다 */
+function twice(btn, ask, fn) {
+  const back = () => { clearTimeout(btn._t); btn.textContent = btn.dataset.ask; delete btn.dataset.ask; };
+  if (btn.dataset.ask) { back(); fn(); return; }
+  btn.dataset.ask = btn.textContent; btn.textContent = ask;
+  btn._t = setTimeout(() => { if (btn.dataset.ask) back(); }, 3500);
+}
+function setFull(on) {
+  document.body.classList.toggle('full', on); document.body.classList.toggle('big-on', on);
+  $('btnFull').textContent = on ? '✕ 큰 화면 끝내기' : '🖥️ 큰 화면';
+  try {
+    if (on && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {});
+    if (!on && document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  } catch (e) { /* 아이폰은 화면만 꽉 채운다 */ }
+  fitCols(); setTimeout(fitCols, 250); AD.sync();
+}
+function initPlay() {
+  $('cells').addEventListener('click', e => { const c = e.target.closest('.cell'); if (c) openTicket(+c.dataset.i); });
+  const tk = $('tk');
+  tk.addEventListener('pointerdown', e => {
+    if (OPENED || CUR < 0) return;
+    DRAG = { x: e.clientX, w: tk.getBoundingClientRect().width, m: 0 }; try { tk.setPointerCapture(e.pointerId); } catch (x) { /* 무시 */ }
+  });
+  tk.addEventListener('pointermove', e => {
+    if (!DRAG || OPENED) return;
+    DRAG.m = Math.max(DRAG.m, Math.abs(e.clientX - DRAG.x));      /* 한번 벌어진 종이는 다시 붙지 않는다 */
+    const v = clamp(DRAG.m / DRAG.w, 0, .98);
+    if (v > .15 && !$('tkN').textContent) fillTicket(prizeAt(CUR));
+    setPeel(v);
+    if (v > .62) { DRAG = null; finishPeel(); }
+  });
+  const up = tap => { if (!DRAG) return; const m = DRAG.m; DRAG = null; if (OPENED) return; if ((tap && m < 6) || PEEL > .15) finishPeel(); else setPeel(0); };
+  tk.addEventListener('pointerup', () => up(true)); tk.addEventListener('pointercancel', () => up(false));
+  $('tkGo').addEventListener('click', finishPeel);
+  $('tkX').addEventListener('click', closeTicket);
+  $('tkBox').addEventListener('click', e => { if (e.target === $('tkBox')) closeTicket(); });
+  document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (CUR >= 0) closeTicket(); else if (isFull()) setFull(false); });
+  document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && isFull()) { if (CUR >= 0) closeTicket(); setFull(false); } });
+
+  $('btnUndo').addEventListener('click', () => {
+    const o = OP.pop(); if (!o) return;
+    if (o.who) { const k = PPL.list.indexOf(o.who); if (k >= 0) PPL.cur = k; }
+    saveAll(); renderBoard(); makeHint(); toast((o.i + 1) + '번 칸을 다시 붙였어요.');
+  });
+  $('btnNew').addEventListener('click', e => {
+    const go = () => { if (newBoard()) toast('자리를 다시 섞어 새 판을 걸었어요.'); };
+    if (OP.length && OP.length < BD.n) twice(e.currentTarget, '한 번 더 누르면 새 판', go); else go();
+  });
+  $('btnAll').addEventListener('click', e => twice(e.currentTarget, '한 번 더 누르면 모두 열기', () => {
+    const done = new Set(OP.map(o => o.i));
+    for (let i = 0; i < BD.n; i++) if (!done.has(i)) OP.push({ i, who: '', t: Date.now() });
+    saveAll(); sndRip(); renderBoard(); makeHint();
+  }));
+  $('btnFull').addEventListener('click', () => setFull(!isFull()));
+  $('btnSnd').addEventListener('click', () => { SOUND = !SOUND; store('snd', SOUND); optBtns(); });
+  $('btnFast').addEventListener('click', () => { FAST = !FAST; store('fast', FAST); optBtns(); renderTurn(); });
+  $('turnSkip').addEventListener('click', () => { PPL.cur = (PPL.cur + 1) % Math.max(1, PPL.list.length); saveAll(); renderTurn(); });
+  $('pTry').addEventListener('input', renderStat);
+  $('btnCopyLog').addEventListener('click', () => copyText((BD.t || '뽑기판') + ' 결과\n' + OP.map((o, x) => { const p = prizeAt(o.i); return (x + 1) + '. ' + (o.who ? o.who + ' - ' : '') + (o.i + 1) + '번 : ' + p.n + (p.g ? ' (' + p.g + ')' : ''); }).join('\n'), '뽑은 기록을 복사했어요.'));
+  $('btnLink').addEventListener('click', () => copyText(baseUrl() + '#b=' + encBoard(BD), '이 판의 링크를 복사했어요. 받은 사람은 같은 판을 처음부터 따로 뽑아요.'));
+  window.addEventListener('resize', fitCols);
+  optBtns();
+}
+function optBtns() {
+  $('btnSnd').textContent = SOUND ? '🔊 소리 켬' : '🔇 소리 끔'; $('btnSnd').setAttribute('aria-pressed', SOUND);
+  $('btnFast').textContent = FAST ? '⚡ 바로 열기 켬' : '⚡ 바로 열기 끔'; $('btnFast').setAttribute('aria-pressed', FAST);
+}
+
+/* ════════════════════════════════════════════════════════════
+   만들기 칸
+   ════════════════════════════════════════════════════════════ */
+function makeError() {
+  const s = sumC(ST);
+  if (!s) return '상품 개수를 하나 이상 적어 주세요.';
+  if (s > ST.n) return '상품이 ' + s + '개인데 칸은 ' + ST.n + '개예요. 칸을 늘리거나 상품을 줄여 주세요.';
+  return '';
+}
+/* 설정 → 판. 아직 한 칸도 안 뜯었으면 고치는 대로 바로 바뀐다 */
+function applyLive() {
+  if (!makeError()) {
+    BD.t = ST.t; BD.th = ST.th;
+    if (!OP.length) hang(Object.assign(copyBoard(ST), { seed: BD.seed }));
+  }
+  saveAll(); renderBoard(); makeHint(); markPrint();
+}
+function newBoard() {
+  const er = makeError();
+  if (er) { toast(er, 3600); if (!isFull()) $('makeCard').scrollIntoView({ behavior: 'smooth' }); return false; }
+  ST.seed = newSeed(); hang(ST); PPL.cur = 0; $('pTry').value = 1;
+  if (location.hash) history.replaceState(null, '', baseUrl());
+  saveAll(); renderBoard(); makeHint(); markPrint(); return true;
+}
+function makeHint() {
+  const er = makeError(), h = $('makeMsg'), s = sumC(ST), btn = $('btnMake');
+  const dirty = !er && OP.length > 0 && layKey(ST) !== layKey(BD);
+  h.className = 'mmsg' + (er ? ' bad' : '');
+  h.innerHTML = er ? esc(er) : '칸 <b>' + ST.n + '</b>개 = 상품 <b>' + s + '</b>개 + ' + esc(ST.lose) + ' <b>' + (ST.n - s) + '</b>개 · 첫 칸에서 상품이 나올 확률 <b>' + pct(s / ST.n) + '</b>' +
+    (dirty ? '<br>이미 뜯은 판이라 바뀐 구성은 <b>새 판</b>부터 적용돼요.' : '');
+  btn.classList.toggle('pri', dirty);
+  if (!btn.dataset.ask) btn.textContent = dirty ? '🔄 바뀐 구성으로 새 판 걸기' : '🔄 자리 다시 섞어 새 판 걸기';
+}
+function renderRows() {
+  $('rows').innerHTML = ST.pz.map((p, k) => '<div class="prow" data-k="' + k + '" style="--rk:' + RANK[k % RANK.length] + '">' +
+    '<input class="pn" maxlength="14" value="' + esc(p.n) + '" aria-label="' + (k + 1) + '번째 등수 이름" placeholder="등수">' +
+    '<input class="pg" maxlength="24" value="' + esc(p.g) + '" aria-label="' + (k + 1) + '번째 상품" placeholder="상품(선택)">' +
+    '<div class="step"><button type="button" data-d="-1" aria-label="한 개 줄이기">−</button><input class="pc" inputmode="numeric" maxlength="3" value="' + p.c + '" aria-label="' + (k + 1) + '번째 개수"><button type="button" data-d="1" aria-label="한 개 늘리기">+</button></div>' +
+    '<button class="del" type="button" aria-label="' + esc(p.n) + ' 줄 지우기"' + (ST.pz.length < 2 ? ' disabled' : '') + '>✕</button></div>').join('');
+  $('btnAdd').disabled = ST.pz.length >= MAXP;
+}
+function renderNs() {
+  $('mNs').innerHTML = [20, 30, 50, 100].map(n => '<button class="chip' + (ST.n === n ? ' on' : '') + '" type="button" data-v="' + n + '" aria-pressed="' + (ST.n === n) + '">' + n + '칸</button>').join('');
+}
+function renderMake() {
+  $('mTitle').value = ST.t; $('mN').value = ST.n; $('mLose').value = ST.lose;
+  $('mTh').innerHTML = Object.keys(TH).map(k => '<button class="chip' + (ST.th === k ? ' on' : '') + '" type="button" data-v="' + k + '" aria-pressed="' + (ST.th === k) + '"><i>' + TH[k].e + '</i>' + TH[k].l + '</button>').join('');
+  renderNs(); renderRows(); makeHint();
+}
+function initMake() {
+  $('presets').innerHTML = PRESETS.map(p => '<button class="chip" type="button" data-v="' + p.k + '"><i>' + p.e + '</i>' + p.l + '</button>').join('');
+  $('presets').addEventListener('click', e => {
+    const b = e.target.closest('.chip'); if (!b) return;
+    /* 뜯던 판이 있으면 모양까지 바꾸지 않는다 — 새 판을 걸 때 한꺼번에 바뀐다 */
+    ST = fromPreset(b.dataset.v); renderMake();
+    if (OP.length) saveAll(); else applyLive();
+    toast(OP.length ? '예시를 불러왔어요. 새 판을 걸면 적용돼요.' : '예시를 불러왔어요. 상품과 개수를 고쳐 쓰세요.');
+  });
+  $('mTitle').addEventListener('input', e => { ST.t = cut(e.target.value, 24); applyLive(); });
+  $('mLose').addEventListener('input', e => { ST.lose = cut(e.target.value, 12).trim() || '꽝'; applyLive(); });
+  const setN = v => { v = Math.floor(Number(v)); if (!isFinite(v)) return; ST.n = clamp(v, MINN, MAXN); renderNs(); applyLive(); };
+  $('mN').addEventListener('input', e => { if (+e.target.value >= MINN) setN(e.target.value); });
+  $('mN').addEventListener('change', e => { setN(e.target.value || ST.n); e.target.value = ST.n; });
+  $('mNs').addEventListener('click', e => { const b = e.target.closest('.chip'); if (b) { setN(b.dataset.v); $('mN').value = ST.n; } });
+  $('mTh').addEventListener('click', e => { const b = e.target.closest('.chip'); if (b) { ST.th = b.dataset.v; renderMake(); applyLive(); } });
+  const R = $('rows'), kOf = e => { const r = e.target.closest('.prow'); return r ? +r.dataset.k : -1; };
+  R.addEventListener('input', e => {
+    const k = kOf(e); if (k < 0) return; const p = ST.pz[k], has = c => e.target.classList.contains(c);
+    if (has('pn')) p.n = cut(e.target.value, 14).trim() || (k + 1) + '등';
+    if (has('pg')) p.g = cut(e.target.value, 24).trim();
+    if (has('pc')) { const v = parseInt(e.target.value.replace(/\D/g, ''), 10); p.c = isFinite(v) ? clamp(v, 0, MAXN) : 0; }
+    applyLive();
+  });
+  R.addEventListener('focusout', e => { const k = kOf(e); if (k >= 0 && ST.pz[k] && e.target.classList.contains('pc')) e.target.value = ST.pz[k].c; });
+  R.addEventListener('click', e => {
+    const k = kOf(e); if (k < 0) return;
+    const d = e.target.closest('[data-d]');
+    if (d) { ST.pz[k].c = clamp(ST.pz[k].c + +d.dataset.d, 0, MAXN); d.closest('.prow').querySelector('.pc').value = ST.pz[k].c; applyLive(); return; }
+    if (e.target.closest('.del') && ST.pz.length > 1) { ST.pz.splice(k, 1); renderRows(); applyLive(); }
+  });
+  $('btnAdd').addEventListener('click', () => {
+    if (ST.pz.length >= MAXP) return;
+    ST.pz.push({ n: (ST.pz.length + 1) + '등', g: '', c: 1 }); renderRows(); applyLive();
+    const r = document.querySelectorAll('#rows .prow'); r[r.length - 1].querySelector('.pg').focus();
+  });
+  $('btnMake').addEventListener('click', e => {
+    const go = () => { if (newBoard()) { toast('새 판을 걸었어요. 번호를 골라 뜯어 보세요!'); $('playCard').scrollIntoView({ behavior: 'smooth', block: 'start' }); } };
+    if (!makeError() && OP.length && OP.length < BD.n) twice(e.currentTarget, '한 번 더 누르면 지금 판을 치우고 새 판', go); else go();
+  });
+  $('names').value = PPL.list.join('\n');
+  $('names').addEventListener('input', e => {
+    PPL.list = e.target.value.split(/[\n,]+/).map(s => cut(s.trim(), 12)).filter(Boolean).slice(0, 60); if (PPL.cur >= PPL.list.length) PPL.cur = 0;
+    saveAll(); renderTurn();
+  });
+}
+
+/* ════════════════════════════════════════════════════════════
+   인쇄 도안 — A4 세로를 캔버스로 그려 JPEG 한 장 = PDF 한 쪽으로 묶는다
+     door  : 위판(번호 문, 점선 세 변을 오려 위로 젖힘) + 아래판(결과)
+     slip  : 접어서 상자에 넣는 쪽지
+     answer: 진행자용 정답표
+   그림 파일로는 지금 판 모습(뜯은 칸 포함)
+   ════════════════════════════════════════════════════════════ */
+const A4 = { w: 1654, h: 2339, mm: 1654 / 210 };           /* 200dpi */
+const PF = '"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",sans-serif';
+let PK = 'door', PS = 'one';
+function fitFont(c, s, maxW, size, weight) {
+  c.font = weight + ' 100px ' + PF;
+  return Math.max(1, Math.min(size, 100 * maxW / Math.max(1, c.measureText(s).width)));
+}
+/* 띄어쓰기에서 먼저 나누고, 안 되면 글자에서 나눠 최대 두 줄 */
+function drawFit(c, s, x, y, maxW, maxH, size, col, weight) {
+  s = String(s); if (!s) return;
+  c.fillStyle = col; c.textAlign = 'center'; c.textBaseline = 'middle';
+  let z = fitFont(c, s, maxW, Math.min(size, maxH), weight), lines = [s];
+  const ch = Array.from(s);
+  if (ch.length > 4 && maxH > z * 2.1) {
+    const mid = ch.length / 2; let at = -1;
+    ch.forEach((q, i) => { if (q === ' ' && (at < 0 || Math.abs(i - mid) < Math.abs(at - mid))) at = i; });
+    const h = Math.ceil(mid), two = at > 0 ? [ch.slice(0, at).join(''), ch.slice(at + 1).join('')] : [ch.slice(0, h).join(''), ch.slice(h).join('')];
+    const z2 = Math.min(...two.map(t => fitFont(c, t, maxW, Math.min(size, maxH / 2.2), weight)));
+    if (z2 > z * 1.15) { z = z2; lines = two; }
+  }
+  c.font = weight + ' ' + z + 'px ' + PF;
+  lines.forEach((t, i) => c.fillText(t, x, y + (i - (lines.length - 1) / 2) * z * 1.16));
+}
+/* 칸이 크면서도 마지막 줄이 덜 비는 열 수(50칸 → 5×10, 100칸 → 10×10) */
+function gridFor(n, w, h) {
+  let best = null;
+  for (let c = 3; c <= 14; c++) { const r = Math.ceil(n / c), s = Math.min(w / c, h / r * .95) * (1 - 1.4 * (c * r - n) / (c * r)); if (!best || s > best.s) best = { c, r, s, per: n }; }
+  return best;
+}
+function newPage() { const cv = document.createElement('canvas'); cv.width = A4.w; cv.height = A4.h; const c = cv.getContext('2d'); c.fillStyle = '#fff'; c.fillRect(0, 0, A4.w, A4.h); return { cv, c }; }
+function pageHead(c, title, sub, y) {
+  drawFit(c, title, A4.w / 2, y, A4.w - 300, 90, 76, '#7f1d1d', 900);
+  drawFit(c, sub, A4.w / 2, y + 74, A4.w - 240, 40, 30, '#57534e', 600);
+}
+function pageFoot(c, s) { drawFit(c, s, A4.w / 2, A4.h - 8 * A4.mm, A4.w - 200, 36, 27, '#78716c', 600); }
+const KIND = {
+  over: ['위판 (번호) — 점선 세 변만 오려 위로 젖혀지게 합니다', '점선 = 칼로 자르는 선 · 칸 위쪽은 자르지 않습니다. 자를 대고 천천히 자르세요.'],
+  under: ['아래판 (결과) — 자르지 않고 그대로 둡니다', '이 판을 아래에 두고, 위판을 칸 사이 여백에만 풀칠해 겹칩니다.'],
+  answer: ['진행자용 정답표', '뽑는 사람에게 보이지 않게 보관하세요.']
+};
+function gridPages(kind, firstOnly) {
+  const b = BD, m = 10 * A4.mm, top = 34 * A4.mm, W = A4.w - m * 2, H = A4.h - top - 14 * A4.mm, out = [];
+  const g = kind === 'answer' && b.n > 100 ? { c: 10, r: 10, per: 100 } : kind !== 'answer' && PS === 'big' ? { c: 4, r: 5, per: 20 } : gridFor(b.n, W, H);
+  const pages = Math.ceil(b.n / g.per), cw = W / g.c, ch = Math.min(H / g.r, cw * 1.25), z = Math.min(cw, ch);
+  for (let p = 0; p < (firstOnly ? 1 : pages); p++) {
+    const { cv, c } = newPage();
+    pageHead(c, b.t || '뽑기판', KIND[kind][0] + ' · 판 번호 ' + b.seed + (pages > 1 ? ' · ' + (p + 1) + '/' + pages : ''), 15 * A4.mm);
+    for (let i = p * g.per; i < Math.min(b.n, (p + 1) * g.per); i++) {
+      const q = i - p * g.per, x = m + (q % g.c) * cw, y = top + Math.floor(q / g.c) * ch, pz = prizeAt(i), lose = pz.k < 0;
+      c.lineWidth = 2; c.strokeStyle = '#d6d3d1';
+      if (kind === 'over') {
+        c.strokeRect(x, y, cw, ch);
+        const a = Math.max(z * .08, 2 * A4.mm);
+        c.fillStyle = '#fdf3dc'; c.fillRect(x + a, y + a, cw - a * 2, ch - a * 2);
+        c.strokeStyle = '#7c2d12'; c.lineWidth = 3; c.setLineDash([12, 9]);
+        c.beginPath(); c.moveTo(x + a, y + a); c.lineTo(x + a, y + ch - a); c.lineTo(x + cw - a, y + ch - a); c.lineTo(x + cw - a, y + a); c.stroke(); c.setLineDash([]);
+        drawFit(c, String(i + 1), x + cw / 2, y + ch / 2, cw * .6, ch * .5, z * .42, '#7c2d12', 900);
+        continue;
+      }
+      c.fillStyle = lose ? '#ffffff' : '#fffbeb'; c.fillRect(x, y, cw, ch); c.strokeRect(x, y, cw, ch);
+      if (kind === 'answer') { c.fillStyle = '#78716c'; c.textAlign = 'left'; c.textBaseline = 'top'; c.font = '700 ' + Math.max(18, z * .14) + 'px ' + PF; c.fillText(String(i + 1), x + z * .06, y + z * .06); }
+      drawFit(c, pz.n, x + cw / 2, y + ch * (pz.g ? .43 : .54), cw * .7, ch * .34, z * .27, lose ? '#78716c' : pz.col, 900);
+      if (pz.g) drawFit(c, pz.g, x + cw / 2, y + ch * .72, cw * .74, ch * .24, z * .13, '#44403c', 700);
+    }
+    pageFoot(c, KIND[kind][1]); out.push(cv);
+  }
+  out.total = pages; return out;
+}
+function slipPages(firstOnly) {
+  const m = 10 * A4.mm, top = 30 * A4.mm, cols = 3, rows = 10, per = 30, cw = (A4.w - m * 2) / cols, ch = (A4.h - top - 14 * A4.mm) / rows, out = [];
+  const pages = Math.ceil(BD.n / per), key = i => LAY[i] < 0 ? 99 : LAY[i];
+  /* 상자에서 뽑으니 섞인 순서가 아니라 등수 순서로 — 빠진 쪽지를 세기 쉽다 */
+  const list = LAY.map((k, i) => i).sort((a, b) => key(a) - key(b) || a - b);
+  for (let p = 0; p < (firstOnly ? 1 : pages); p++) {
+    const { cv, c } = newPage(); pageHead(c, BD.t || '뽑기판', '접는 쪽지 — 잘라서 두 번 접어 상자에 넣습니다' + (pages > 1 ? ' · ' + (p + 1) + '/' + pages : ''), 13 * A4.mm);
+    list.slice(p * per, (p + 1) * per).forEach((i, q) => {
+      const x = m + (q % cols) * cw, y = top + Math.floor(q / cols) * ch, pz = prizeAt(i);
+      c.lineWidth = 2; c.strokeStyle = '#a8a29e'; c.setLineDash([12, 9]); c.strokeRect(x, y, cw, ch); c.setLineDash([]);
+      drawFit(c, pz.n, x + cw / 2, y + ch * (pz.g ? .38 : .5), cw * .8, ch * .42, ch * .3, pz.k < 0 ? '#78716c' : pz.col, 900);
+      if (pz.g) drawFit(c, pz.g, x + cw / 2, y + ch * .72, cw * .84, ch * .24, ch * .17, '#44403c', 700);
+    });
+    pageFoot(c, '글자가 안 비치게 두꺼운 종이에 인쇄하거나 두 번 접으세요.'); out.push(cv);
+  }
+  out.total = pages; return out;
+}
+const buildPages = kind => kind === 'slip' ? slipPages() : kind === 'answer' ? gridPages('answer') : gridPages('over').concat(gridPages('under'));
+
+async function pdfOf(cvs) {
+  const enc = new TextEncoder(), parts = [], off = []; let len = 0;
+  const put = d => { const u = typeof d === 'string' ? enc.encode(d) : d; parts.push(u); len += u.length; };
+  const obj = (n, d) => { off[n] = len; put(n + ' 0 obj\n'); d.forEach(put); put('\nendobj\n'); };
+  put('%PDF-1.4\n%'); put(new Uint8Array([226, 227, 207, 211, 10]));
+  obj(1, ['<</Type/Catalog/Pages 2 0 R>>']);
+  obj(2, ['<</Type/Pages/Count ' + cvs.length + '/Kids[' + cvs.map((x, i) => (3 + i * 3) + ' 0 R').join(' ') + ']>>']);
+  for (let i = 0; i < cvs.length; i++) {
+    const n = 3 + i * 3, j = new Uint8Array(await (await canvasBlob(cvs[i], 'image/jpeg', .9)).arrayBuffer()), s = 'q 595.28 0 0 841.89 0 0 cm /I Do Q';
+    obj(n, ['<</Type/Page/Parent 2 0 R/MediaBox[0 0 595.28 841.89]/Resources<</XObject<</I ' + (n + 1) + ' 0 R>>>>/Contents ' + (n + 2) + ' 0 R>>']);
+    obj(n + 1, ['<</Type/XObject/Subtype/Image/Width ' + cvs[i].width + '/Height ' + cvs[i].height + '/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ' + j.length + '>>stream\n', j, '\nendstream']);
+    obj(n + 2, ['<</Length ' + s.length + '>>stream\n' + s + '\nendstream']);
+  }
+  const N = 3 + cvs.length * 3, x = len;
+  put('xref\n0 ' + N + '\n0000000000 65535 f \n'); for (let i = 1; i < N; i++) put(String(off[i]).padStart(10, '0') + ' 00000 n \n');
+  put('trailer\n<</Size ' + N + '/Root 1 0 R>>\nstartxref\n' + x + '\n%%EOF\n');
+  return new Blob(parts, { type: 'application/pdf' });
+}
+
+/* ── 지금 판 그림 ── */
+function roundRect(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
+function boardImage() {
+  const b = BD, t = TH[b.th], cols = b.n <= 20 ? 5 : b.n <= 36 ? 6 : 10, rows = Math.ceil(b.n / cols), W = 1200, P = 60, gap = 10, cw = (W - P * 2 - gap * (cols - 1)) / cols, ch = cw * 1.08, top = 190;
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = Math.round(top + rows * (ch + gap) - gap + P);
+  const c = cv.getContext('2d'), g = c.createLinearGradient(0, 0, W, cv.height); g.addColorStop(0, t.bg); g.addColorStop(1, t.bg2); c.fillStyle = g; c.fillRect(0, 0, W, cv.height);
+  c.strokeStyle = t.edge; c.lineWidth = 16; c.strokeRect(8, 8, W - 16, cv.height - 16);
+  c.fillStyle = t.bar; roundRect(c, W * .14, 42, W * .72, 110, 22); c.fill(); drawFit(c, b.t || '뽑기판', W / 2, 99, W * .66, 76, 62, t.ttl, 900);
+  const done = new Set(OP.map(o => o.i));
+  for (let i = 0; i < b.n; i++) {
+    const x = P + (i % cols) * (cw + gap), y = top + Math.floor(i / cols) * (ch + gap), op = done.has(i), p = prizeAt(i);
+    c.fillStyle = op ? '#fffdf7' : t.cv || candyOf(i); roundRect(c, x, y, cw, ch, 10); c.fill();
+    if (op) { c.lineWidth = 4; c.strokeStyle = p.col; c.stroke(); drawFit(c, p.n, x + cw / 2, y + ch / 2, cw * .82, ch * .7, cw * .34, p.col, 900); }
+    else drawFit(c, String(i + 1), x + cw / 2, y + ch / 2, cw * .7, ch * .6, cw * .4, t.num, 900);
+  }
+  return cv;
+}
+
+/* ── 화면 ── 정답이 보이는 쪽(쪽지·정답표)은 뽑을 사람이 볼 수 있어 누르기 전에는 가려 둔다 */
+let pvT = 0, PEEK = false;
+function markPrint() { clearTimeout(pvT); pvT = setTimeout(() => { PEEK = false; renderPrint(); }, 260); }
+function renderPrint() {
+  [['#pKind', PK], ['#pSize', PS]].forEach(([s, v]) => document.querySelectorAll(s + ' .chip').forEach(c => { const on = c.dataset.v === v; c.classList.toggle('on', on); c.setAttribute('aria-pressed', on); }));
+  $('pSizeF').classList.toggle('hide', PK !== 'door');
+  const door = PK === 'door', secret = PK === 'answer' && !PEEK, cv = $('pCv');
+  $('pPv').classList.toggle('sec', secret); $('pPeek').classList.toggle('hide', !secret);
+  const pg = door ? gridPages('over', true) : PK === 'slip' ? slipPages(true) : gridPages('answer', true);
+  const c = cv.getContext('2d'); c.imageSmoothingQuality = 'high'; c.drawImage(pg[0], 0, 0, cv.width, cv.height);
+  $('pInfo').textContent = 'A4 ' + (door ? pg.total * 2 + '장 (위판 ' + pg.total + '장 + 아래판 ' + pg.total + '장)' : pg.total + '장') + ' · 미리보기는 첫 장이에요';
+}
+const PNAME = { door: 'board', slip: 'slips', answer: 'answer' };
+async function savePdf(btn) {
+  const t = btn.textContent; btn.disabled = true; btn.textContent = '만드는 중…'; await sleep(30);
+  try {
+    download(await pdfOf(buildPages(PK)), 'lucky_board_' + PNAME[PK] + '_' + BD.seed + '.pdf');
+    DONE.show(PK === 'door' ? '뽑기판 도안 PDF를 저장했어요. 인쇄해서 오리고 붙이면 진짜 뽑기판이 돼요.' : PK === 'slip' ? '접는 쪽지 PDF를 저장했어요.' : '진행자용 정답표 PDF를 저장했어요.',
+      PK === 'door' ? ['인쇄할 때 배율은 <b>실제 크기(100%)</b>로 고르세요.', '<b>위판</b>의 점선 세 변만 칼로 오립니다. 칸 위쪽은 그대로 두세요.', '<b>아래판</b> 위에 겹쳐 칸 사이 여백에만 풀칠하면 끝이에요.']
+        : PK === 'slip' ? ['점선을 따라 자르세요.', '글자가 안쪽으로 가게 <b>두 번 접어</b> 상자에 넣으세요.', '쪽지를 다시 모아 섞으면 여러 번 쓸 수 있어요.']
+          : ['<b>진행하는 사람만</b> 보세요.', '도안과 <b>판 번호 ' + BD.seed + '</b>가 같은지 확인하세요.']);
+  } catch (e) { toast('PDF를 만들지 못했어요. 다시 눌러 주세요.', 3600); (window.__errs = window.__errs || []).push(String(e)); }
+  btn.disabled = false; btn.textContent = t;
+}
+function initPrint() {
+  $('pKind').addEventListener('click', e => { const b = e.target.closest('.chip'); if (b) { PK = b.dataset.v; PEEK = false; renderPrint(); } });
+  $('pSize').addEventListener('click', e => { const b = e.target.closest('.chip'); if (b) { PS = b.dataset.v; renderPrint(); } });
+  $('pPeek').addEventListener('click', () => { PEEK = true; renderPrint(); });
+  $('btnPdf').addEventListener('click', e => savePdf(e.currentTarget));
+  $('btnPng').addEventListener('click', async () => {
+    try {
+      download(await canvasBlob(boardImage(), 'image/png'), 'lucky_board_' + BD.seed + '.png');
+      DONE.show('지금 판 모습을 그림으로 저장했어요.', ['뜯은 칸은 결과가, 남은 칸은 번호가 보여요.', '단체방에 올려 <b>누가 몇 번을 뽑을지</b> 정해도 좋아요.']);
+    } catch (x) { toast('그림을 만들지 못했어요. 다시 눌러 주세요.'); }
+  });
+  $('doneX').addEventListener('click', () => DONE.hide());
+}
+
+/* ════════════════════════════════════════════════════════════
+   인앱 브라우저 (네이버·카카오톡 앱 안에서 열었을 때)
+
+   앱 안 화면은 OS 가 주는 WebView 인데 내려받기 기능이 없다. blob: 주소를 넘기면
+   아무 일도 일어나지 않고 끝난다(카카오 공식 안내: a[download] 는 안드로이드만,
+   iOS 는 data: 주소 방식). 서버가 없는 도구라 응답 헤더로 내려줄 수도 없다.
+     ① 저장은 blob: 대신 data: 주소로 시도한다
+     ② 시작하기 전에 창을 띄워 브라우저를 옮기게 한다 — 다 쓰고 나서 옮기면
+        내용을 다시 써야 한다(내용은 그 탭에만 보관)
+     ③ 아이폰은 사파리를 강제로 열 수 없어 주소 복사 + 메뉴 안내로 간다
+   ════════════════════════════════════════════════════════════ */
+const UA = navigator.userAgent || '';
+const IA = {
+  naver: /NAVER\(inapp/i.test(UA),
+  kakao: /KAKAOTALK/i.test(UA),
+  line: /\bLine\//i.test(UA),
+  ios: /iPhone|iPad|iPod/i.test(UA),
+  android: /Android/i.test(UA)
+};
+IA.on = IA.naver || IA.kakao || IA.line ||
+  /Instagram|FBAN|FBAV|FB_IAB|DaumApps|everytimeApp|band\/|KAKAOSTORY/i.test(UA) ||
+  (IA.android && /;\s*wv\)/i.test(UA));   /* 안드로이드 WebView 표시 */
+
+/* 다른 브라우저로 넘기기. 앱마다 길이 달라 순서대로 고른다 */
+function externalUrl() {
+  const url = location.href;
+  if (IA.kakao) return 'kakaotalk://web/openExternal?url=' + encodeURIComponent(url);
+  if (IA.line) return url + (url.indexOf('?') >= 0 ? '&' : '?') + 'openExternalBrowser=1';
+  /* 안드로이드는 크롬을 직접 연다. 크롬이 없으면 fallback 주소로 되돌아온다 */
+  if (IA.android) return 'intent://' + url.replace(/^https?:\/\//i, '') +
+    '#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=' + encodeURIComponent(url) + ';end';
+  return '';          /* 아이폰은 사파리를 강제로 열 수 없다 */
+}
+function copyAddr(guide) {
+  const url = location.href;
+  const done = () => toast(guide ? '주소를 복사했습니다. 사파리를 열고 붙여 넣거나, 오른쪽 아래 메뉴에서 「다른 브라우저로 열기」를 누르세요.' : '주소를 복사했습니다.', 5200);
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(url).then(done, () => fallbackCopy(url, done)); return; }
+  } catch (e) { /* 아래로 */ }
+  fallbackCopy(url, done);
+}
+function fallbackCopy(text, done) {
+  const t = document.createElement('textarea');
+  t.value = text; t.setAttribute('readonly', ''); t.style.cssText = 'position:fixed;left:-9999px;top:0';
+  document.body.appendChild(t); t.select(); t.setSelectionRange(0, text.length);
+  try { document.execCommand('copy'); done(); } catch (e) { toast('주소를 길게 눌러 복사해 주세요.', 4200); }
+  t.remove();
+}
+/* 앱 안에서는 blob: 이 통하지 않아 data: 주소로 바꿔 넘긴다.
+   data: 는 문자열이라 너무 크면 앱이 통째로 거부한다 — 상한을 둔다 */
+function downloadInApp(blob, name) {
+  const how = () => '위쪽 「' + $('iaGo').textContent + '」를 눌러 주세요.';
+  if (blob.size > 10 * 1024 * 1024) { toast('앱 안에서는 10MB가 넘는 파일을 저장할 수 없습니다. ' + how(), 5600); return; }
+  const go = href => {
+    const a = document.createElement('a');
+    a.href = href; a.download = name; a.rel = 'noopener';
+    document.body.appendChild(a); a.click(); a.remove();
+  };
+  const fr = new FileReader();
+  fr.onload = () => { try { go(fr.result); } catch (e) { /* 안내로 넘어간다 */ } };
+  fr.onerror = () => toast('앱 안에서는 저장이 막혀 있습니다. ' + how(), 5200);
+  fr.readAsDataURL(blob);
+}
+/* 앱 안에서 열렸으면 작성을 막고 창을 띄운다.
+   띠만 띄워 두면 다 채운 뒤에야 저장이 안 되는 걸 알게 되는데,
+   입력은 그 탭에만 있어서 브라우저를 옮기는 순간 처음부터 다시 써야 한다 */
+function initInApp() {
+  if (!IA.on) return;
+  const app = IA.naver ? '네이버 앱' : IA.kakao ? '카카오톡' : IA.line ? '라인' : '앱';
+  const copyOnly = IA.ios && !IA.kakao && !IA.line;   /* 아이폰은 사파리를 강제로 열 수 없다 */
+  /* 카카오·라인은 앱의 자체 통로(kakaotalk:// · openExternalBrowser)로 기본 브라우저가 열린다.
+     크롬을 콕 집어 여는 것은 안드로이드 intent:// 뿐이라 단추 문구와 순서를 나눈다 */
+  const chromeIntent = IA.android && !IA.kakao && !IA.line;
+
+  document.body.classList.add('inapp');
+  $('iaMsg').textContent = app + ' 안에서는 도안·그림 저장이 안 될 수 있어요.';
+  $('doneInapp').classList.remove('hide');
+
+  $('iaDesc').innerHTML = '<b>' + app + '</b> 안에서 열렸습니다. 뽑기는 그대로 되지만, ' +
+    '<b>도안·그림 저장이 되지 않을 수 있고</b> 뜯은 기록도 이 앱 안에만 남습니다.';
+  const steps = copyOnly
+    ? ['아래 <b>주소 복사</b>를 누르세요.',
+       '오른쪽 아래 <b>메뉴</b>에서 「다른 브라우저로 열기」를 누르거나, <b>사파리</b> 주소창에 붙여 넣으세요.']
+    : chromeIntent
+      ? ['아래 <b>크롬에서 열기</b>를 누르세요.',
+         '크롬이 없으면 오른쪽 위 <b>메뉴</b>에서 「다른 브라우저로 열기」를 누르세요.']
+      : ['아래 <b>다른 브라우저로 열기</b>를 누르세요.',
+         '열리지 않으면 ' + (IA.ios ? '화면의' : '오른쪽 위') + ' <b>메뉴</b>에서 「다른 브라우저로 열기」를 누르세요.'];
+  $('iaSteps').innerHTML = steps.map(s => '<li>' + s + '</li>').join('');
+  const label = copyOnly ? '주소 복사' : chromeIntent ? '크롬에서 열기' : '다른 브라우저로 열기';
+  $('iaGo').textContent = label;
+  $('iaGo2').textContent = label;
+  $('doneGo').textContent = label;
+  $('iaSub').textContent = copyOnly
+    ? '사파리에 붙여 넣거나, 오른쪽 아래 메뉴에서 「다른 브라우저로 열기」를 누르세요.'
+    : '뽑기는 그대로 돼요. 도안을 저장하려면 브라우저를 옮겨 주세요.';
+
+  /* 윗머리 띠를 ✕ 로 닫았으면 새로 고쳐도 띠는 다시 띄우지 않는다 */
+  let hidden = false;
+  try { hidden = sessionStorage.getItem('lucky_board.iahide') === '1'; } catch (e) { /* 무시 */ }
+  if (hidden) document.body.classList.remove('inapp');
+  /* 뽑기는 앱 안에서도 된다 — 막는 창은 띄우지 않고, 저장은 data: 주소로 돌려 받는다(downloadInApp) */
+}
+/* 창이 떠 있는 동안에는 뒤쪽 입력칸을 아예 만지지 못하게 한다 */
+function lockInApp(on) {
+  document.body.classList.toggle('ia-lock', on);
+  const w = document.querySelector('.wrap');
+  if (on) w.setAttribute('inert', ''); else w.removeAttribute('inert');
+  if (!on) $('iaModal').blur();
+}
+/* 아이폰에서 주소를 복사했으면 창 안에서 바로 알려 준다 — 토스트는 창 위에 잠깐 떴다 사라진다 */
+function iaCopied() {
+  $('iaDesc').innerHTML = '주소를 <b>복사했습니다.</b> 이제 <b>사파리</b>를 열고 주소창에 붙여 넣으세요.';
+  $('iaSteps').innerHTML = '<li>홈 화면에서 <b>사파리</b>를 엽니다.</li>' +
+    '<li>주소창을 길게 눌러 <b>붙여넣기</b> 하세요.</li>' +
+    '<li>또는 이 화면 오른쪽 아래 <b>메뉴</b> → 「다른 브라우저로 열기」.</li>';
+}
+
+/* ════════════════════════════════════════════════════════════
+   광고 (카카오 애드핏) — 자리는 여기 한 곳에서만 만든다
+   · 한 화면 3곳 (애드핏 운영정책: 한 페이지 4개 초과 게재 금지 · 본문 320×100 은 두지 않는다)
+     모바일 ① 맨 위 320×50 ② 저장 완료 카드 300×250 ③ 하단 오버형 320×50
+     PC     ① 맨 위 320×50 ② 옆 칸 맨 위(뽑은 기록 위) 320×50 ③ 저장 완료 카드 300×250
+   · ins 는 자리마다 미리 만들어 두고 ba.min.js 는 맨 끝에 한 번만 부른다 —
+     애드핏 로더는 자기가 뜰 때 있는 ins 만 읽어서, 뒤늦게 넣은 ins 는 빈 채로 남는다
+   · 뽑기판·만들기·인쇄 카드가 화면에 있는 동안, 앱 안 안내 창을 띄운 동안에는 오버형을 내려 둔다
+     (핵심 행동 중 광고 노출 금지 · 단추 옆 오클릭 방지)
+   · 저장 완료 광고는 창으로 덮지 않고 본문에 카드로 펼친다(「콘텐츠를 덮거나 가리는 영역에 광고 배치 금지」)
+   · 앱 안에서 막는 창이 떠 있으면 오버형을 올리지 않는다
+   ※ 단위 ID 는 애드핏에서 크기별로 따로 발급받아 아래 units 에만 적으면 된다.
+     DAN-XXXX… 로 남아 있는 자리는 점선 자리표시자만 그리고 요청은 보내지 않는다.
+     같은 ID 를 한 화면에 함께 뜨는 두 자리에 쓰면 두 번 노출되어 정책 위반이다. */
+const AD = {
+  /* 애드핏 배너 크기는 160×600 · 250×250 · 300×250 · 320×100 · 320×50 · 728×90 뿐인데,
+     이 도구는 그중 휴대폰에서도 들어가는 320×50 · 300×250 만 쓴다 */
+  units: {
+    /* 2026-12-17 NK2 가 단위 200개 한도에 차서, 사용자 결정으로 NK2 의 공통 단위(top·side_pc·done·anchor)를 여러 도구가 함께 쓴다 */
+    top:     { id: 'DAN-iqriIsImjUgXfTNf', w: 320, h: 50 },   /* 맨 위 · 모바일과 PC 크기가 같아 하나로 겸한다 */
+    side_pc: { id: 'DAN-bw9wMeKLR8jGkCwO', w: 320, h: 50 },   /* PC 옆 칸 맨 위(뽑은 기록 위) */
+    done:    { id: 'DAN-q3Y01x2Nm2smtG9V', w: 300, h: 250 },  /* 저장 완료 카드 */
+    anchor:  { id: 'DAN-rleDBrRRmQsRIal5', w: 320, h: 50 }    /* 모바일 하단 오버형 */
+  },
+
+  iframeOk: true,   /* iframe 안에서도 띄운다(다른 도구들과 같게). 끄려면 false */
+  popup: true,      /* 저장 완료 카드 */
+  overlay: true,    /* 하단 오버형 */
+  init() {
+    if (this.started) return;
+    this.started = true;
+    this.off = window.top !== window.self && !this.iframeOk;
+    this.pc = window.matchMedia('(min-width:980px)').matches;
+    if (this.off) { document.body.classList.add('no-ad'); return; }  /* 빈 자리가 남지 않게 접는다 */
+    this.put($('ad-top'), 'top');
+    if (this.pc) this.put($('ad-side'), 'side_pc');
+    /* 숨어 있는 자리(하단 오버형·저장 완료 카드)는 화면에 나온 다음에 부른다 —
+       안 보이는 동안 부르면 보는 사람 없이 노출만 잡히고, 애드핏도 「노출수를 인위적으로 늘리는 수단」을 금지한다 */
+    this.load();
+  },
+  /* 자리에 ins 를 만들어 둔다. 단위 ID 를 아직 안 넣었으면 점선 자리만 그리고 요청은 보내지 않는다.
+     높이는 min-height 로 — 내려온 광고가 적어 놓은 높이보다 길어도 잘리지 않게 */
+  put(box, key, preload) {
+    const u = this.units[key];
+    if (!box || !u || box.dataset.ad) return;
+    if (document.querySelectorAll('ins.kakao_ad_area').length >= 4) return;
+    box.dataset.ad = key;
+    box.style.width = u.w + 'px';
+    if (/XXXX/.test(u.id)) { box.style.height = u.h + 'px'; box.innerHTML = '<div class="ad-ph">광고 ' + u.w + ' × ' + u.h + '</div>'; return; }
+    box.style.minHeight = u.h + 'px';
+    /* 광고가 안 내려오면 빈 칸이 남는다 — 공식 콜백으로 접는다. 단위가 여럿이면 이름이 서로 달라야 한다 */
+    const fail = 'adNone_' + key;
+    window[fail] = () => {
+      box.classList.add('ad-none');
+      if (key === 'anchor') { this.closed = true; this.sync(); }
+      if (key === 'done') { const w = $('doneAd'); if (w) w.classList.add('ad-none'); }
+    };
+    const ins = document.createElement('ins');
+    ins.className = 'kakao_ad_area'; ins.style.display = 'none';
+    ins.setAttribute('data-ad-unit', u.id);
+    ins.setAttribute('data-ad-width', String(u.w));
+    ins.setAttribute('data-ad-height', String(u.h));
+    ins.setAttribute('data-ad-onfail', fail);
+    /* preload 를 켜면 애드핏이 「보이는 자리인가」 검사를 건너뛰고 0.7초마다 도는
+       preload 차례에 그려 넣는다 — 방금 펼친 자리를 바로 채우려고 쓴다 */
+    if (preload) ins.setAttribute('data-ad-preload', 'Y');
+    box.appendChild(ins);
+    this.need = true;
+  },
+  /* 숨어 있던 자리를 화면에 내놓은 뒤에 부른다. 기다리지 않게 render 도 한 번 찔러 준다 */
+  show(box, key) {
+    if (this.off || !this.started || !box || box.dataset.ad) return;
+    this.put(box, key, true);
+    this.load();
+    try {
+      const ins = box.querySelector('ins');
+      if (ins && window.adfit && typeof window.adfit.render === 'function') window.adfit.render(ins);
+    } catch (e) { /* 안 되면 0.7초 뒤 preload 차례가 채운다 */ }
+  },
+  load() {
+    if (!this.need || this.loaded) return;
+    this.loaded = true;
+    const s = document.createElement('script');
+    s.type = 'text/javascript'; s.async = true;
+    s.src = 'https://t1.kakaocdn.net/kas/static/ba.min.js';
+    document.body.appendChild(s);
+  },
+  onScreen(el) {
+    if (!el || el.classList.contains('hide')) return false;
+    const r = el.getBoundingClientRect();
+    return r.height > 0 && r.bottom > 0 && r.top < window.innerHeight;
+  },
+  /* 하단 오버형 — 아래쪽 안내 글(만드는 법·구성표·자주 묻는 질문)을 읽는 구간에서만 올라온다.
+     뽑기판·만들기·인쇄·완료 카드 가운데 하나라도 화면에 보이면 내린다. 앱 안 안내 창·종이 뜯는 창·큰 화면이 떠 있어도 내린다 */
+  sync() {
+    if (this.off || this.pc || !this.overlay || !this.started) return;
+    const modal = document.body.classList.contains('ia-lock') || document.body.classList.contains('big-on');
+    const ae = document.activeElement;
+    const typing = !!(ae && ae.closest && ae.closest('#main') &&
+      (/^(SELECT|TEXTAREA)$/.test(ae.tagName) || (ae.tagName === 'INPUT' && !/^(checkbox|radio|button|file|range|color)$/.test(ae.type))));
+    const working = WORK_CARDS.some(id => this.onScreen($(id)));
+    const show = !this.closed && !modal && !typing && !working && window.scrollY > 320;
+    const was = document.body.classList.contains('anch');
+    const atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;
+    $('anchor').classList.toggle('on', show);
+    document.body.classList.toggle('anch', show);
+    /* 이미 맨 아래였으면 늘어난 여백만큼 다시 내려 마지막 줄이 바에 가리지 않게 */
+    if (show && !was && atBottom) window.scrollTo(0, document.documentElement.scrollHeight);
+    if (show) this.show($('ad-anchor'), 'anchor');
+  },
+  /* 파일을 저장하면 완료 카드를 펼치고 그쪽을 보여 준다 — 창으로 덮지 않는다 */
+  done(msg, steps) {
+    $('doneMsg').textContent = msg;
+    $('doneSteps').innerHTML = (steps || []).map(x => '<li>' + x + '</li>').join('');
+    $('doneCard').classList.remove('hide');
+    if (this.popup && !this.off) this.show($('ad-done'), 'done');
+    clearTimeout(this.goT);
+    this.goT = setTimeout(() => { $('doneCard').scrollIntoView({ behavior: 'smooth', block: 'center' }); this.sync(); }, 250);
+  },
+  hideDone() { $('doneCard').classList.add('hide'); this.sync(); }
+};
+/* 오버형을 내려 두는 카드 — 뽑기판·만들기·인쇄·저장 완료. 고르고 고치는 동안에는 광고를 올리지 않는다 */
+const WORK_CARDS = ['playCard', 'makeCard', 'printCard', 'doneCard'];
+/* 저장 완료 카드 — DONE 으로 부른다 */
+const DONE = { show: (msg, steps) => AD.done(msg, steps), hide: () => AD.hideDone() };
+
+/* ════════════════════════════════════════════════════════════
+   시작 — 링크로 온 판 > 지난번에 걸어 둔 판 > 송년회 예시
+   ════════════════════════════════════════════════════════════ */
+function goExternal() {
+  const u = externalUrl();
+  if (u) location.href = u; else { copyAddr(true); iaCopied(); }
+}
+function loadOps(b) {
+  const a = store('op'), seen = new Set();
+  return Array.isArray(a) ? a.filter(o => o && Number.isInteger(o.i) && o.i >= 0 && o.i < b.n && !seen.has(o.i) && seen.add(o.i)).map(o => ({ i: o.i, who: cut(o.who, 12), t: +o.t || 0 })) : [];
+}
+function loadHash() {
+  const m = /[#&]b=([A-Za-z0-9_-]+)/.exec(location.hash); if (!m) return false;
+  const b = decBoard(m[1]);
+  if (!b) { toast('링크가 잘려서 판을 불러오지 못했어요. 주소를 다시 확인해 주세요.', 4200); return false; }
+  /* 같은 판을 이미 뜯고 있었으면 이어서 한다 */
+  const old = clean(store('bd')), same = old && encBoard(old) === encBoard(b);
+  ST = b; hang(b, same ? loadOps(b) : []); return true;
+}
+function init() {
+  initInApp();
+  const pp = store('pp'); if (pp && Array.isArray(pp.list)) PPL = { list: pp.list.map(s => cut(s, 12)).filter(Boolean).slice(0, 60), cur: Math.max(0, pp.cur | 0) };
+  if (store('snd') === false) SOUND = false;
+  if (store('fast') === true) FAST = true;
+  if (!loadHash()) {
+    const b = clean(store('bd')), s = clean(store('st'));
+    if (b && sumC(b) <= b.n && sumC(b) > 0) { hang(b, loadOps(b)); ST = s || copyBoard(b); } else { ST = fromPreset('party'); hang(ST); }
+  }
+  initPlay(); initMake(); initPrint();
+  renderMake(); renderBoard(); renderPrint();
+  window.addEventListener('hashchange', () => { if (loadHash()) { saveAll(); renderMake(); renderBoard(); renderPrint(); } });
+
+  $('iaGo').addEventListener('click', goExternal);
+  $('iaGo2').addEventListener('click', goExternal);
+  $('doneGo').addEventListener('click', goExternal);
+  $('iaStay').addEventListener('click', () => lockInApp(false));
+  $('iaX').addEventListener('click', () => { document.body.classList.remove('inapp'); try { sessionStorage.setItem('lucky_board.iahide', '1'); } catch (e) { /* 무시 */ } });
+
+  const adSync = () => AD.sync();
+  window.addEventListener('scroll', adSync, { passive: true });
+  window.addEventListener('resize', adSync);
+  document.addEventListener('focusin', adSync);
+  document.addEventListener('focusout', () => setTimeout(adSync, 60));
+  $('anchorX').addEventListener('click', () => { AD.closed = true; AD.sync(); });
+  AD.init();
+}
+window.addEventListener('error', e => { (window.__errs = window.__errs || []).push(String(e.message)); });
+init();
+</script>
+</body>
+</html>
